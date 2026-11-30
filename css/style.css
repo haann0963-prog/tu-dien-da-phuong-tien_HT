@@ -693,8 +693,15 @@ h1, h2, h3, h4, .font-serif {
 }
 
 /* Dải phân cách biên tập 1px + điểm nhấn đất nung cho tab Cộng đồng & Di sản */
+#panel-community {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+}
+
 #panel-community .ed-section-header {
     position: relative;
+    width: 100%;
 }
 
 #panel-community .ed-section-header::after {
@@ -708,10 +715,10 @@ h1, h2, h3, h4, .font-serif {
     pointer-events: none;
 }
 
-.ed-community-folio-bar {
+#panel-community .ed-community-folio-bar {
     width: 100%;
     max-width: 100%;
-    margin: 0.9rem 0 0 !important;
+    margin: 0.9rem 0 0;
     padding: 0 0 0.75rem;
     border-bottom: 1px solid var(--ed-border-hairline);
     display: flex;
@@ -719,6 +726,7 @@ h1, h2, h3, h4, .font-serif {
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
+    box-sizing: border-box;
 }
 
 .ed-community-folio-label {
@@ -986,12 +994,6 @@ h1, h2, h3, h4, .font-serif {
     color: var(--ed-ink-primary);
 }
 
-.ed-community-colophon {
-    margin-top: auto;
-    padding: 0.65rem 1.25rem;
-    background-color: rgba(239, 232, 218, 0.42);
-}
-
 .ed-community-source-label {
     font-family: var(--ed-font-sans);
     font-size: 12px;
@@ -1084,6 +1086,12 @@ h1, h2, h3, h4, .font-serif {
     justify-content: space-between;
     gap: 8px;
     background-color: rgba(239, 232, 218, 0.35);
+}
+
+.ed-card-footer.ed-community-colophon {
+    margin-top: auto;
+    padding: 0.65rem 1.25rem;
+    background-color: rgba(239, 232, 218, 0.42);
 }
 
 /* Video sub-filter tabs */
@@ -1611,6 +1619,8 @@ h1, h2, h3, h4, .font-serif {
 }
 
 @media (hover: hover) {
+    .ed-card-clickable.is-revealed:hover,
+    .ed-card-clickable.is-visible:hover,
     .ed-card-clickable.is-revealed.ed-reveal-settled:hover,
     .ed-card-clickable.is-visible.ed-reveal-settled:hover {
         transform: translateY(-2px);
