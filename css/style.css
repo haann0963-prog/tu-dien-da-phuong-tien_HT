@@ -37,6 +37,15 @@
 
     /* Đường dẫn ảnh nền Hero tab Từ điển (tương ứng ./images/hero-hatinh.webp từ gốc dự án) */
     --ed-hero-bg: url('../images/hero-hatinh.webp');
+    --hero-min-h: 195px;
+    --hero-pad-y: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    :root {
+        --hero-min-h: 235px;
+        --hero-pad-y: 1.85rem;
+    }
 }
 
 /* ===== BASE & PAPER GRAIN TEXTURE ===== */
@@ -541,17 +550,18 @@ h1, h2, h3, h4, .font-serif {
     border-bottom: 1px solid rgba(158, 71, 51, 0.35);
     background: linear-gradient(180deg, #32271F 0%, #261D16 100%);
     color: var(--ed-bg-paper);
-    padding: 3rem 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: var(--hero-min-h);
+    padding-block: var(--hero-pad-y);
+    padding-inline: 0;
     overflow: hidden;
+    box-sizing: border-box;
 }
 
 /* Ảnh nền Hero tab Từ điển (Hồ Kẻ Gỗ) kèm lớp phủ nâu trầm & fallback mượt */
 #heroSection .ed-hero {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 215px;
-    padding: 1.5rem 0;
     background-color: #2B2118;
     background-image:
         linear-gradient(180deg, rgba(43, 33, 24, 0.54) 0%, rgba(38, 29, 22, 0.72) 100%),
@@ -562,20 +572,11 @@ h1, h2, h3, h4, .font-serif {
     background-repeat: no-repeat, no-repeat, no-repeat;
 }
 
-@media (min-width: 1024px) {
-    #heroSection .ed-hero {
-        min-height: 265px;
-        padding: 2rem 0;
-    }
-}
-
 .ed-hero-compact,
 .ed-community-hero {
-    min-height: 170px;
-    padding: 2.15rem 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
+    min-height: var(--hero-min-h);
+    padding-block: var(--hero-pad-y);
+    padding-inline: 0;
 }
 
 /* Dải đầu tab Video & Ví Giặm với ảnh phủ nâu trầm và họa tiết sóng âm mảnh */
@@ -1681,11 +1682,11 @@ h1, h2, h3, h4, .font-serif {
     }
 }
 
-/* 6. Editorial Motion Pro: Chuyển tab & mở modal chi tiết từ mượt mà (240ms) */
+/* 6. Editorial Motion Pro: Chuyển tab & mở modal chi tiết từ mượt mà (230ms) */
 @keyframes edTabEnter {
     0% {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(8px);
     }
     100% {
         opacity: 1;
@@ -1719,7 +1720,7 @@ h1, h2, h3, h4, .font-serif {
 #videosHero:not(.hidden),
 #communityHero:not(.hidden),
 #gamesHero:not(.hidden) {
-    animation: edTabEnter 0.24s var(--ed-ease) both;
+    animation: edTabEnter 0.23s var(--ed-ease) both;
 }
 
 .ed-modal-backdrop:not(.hidden) {
