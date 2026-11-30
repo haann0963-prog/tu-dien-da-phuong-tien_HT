@@ -2,8 +2,8 @@ import { supabase } from './supabaseClient.js';
 import { uploadImageToStorage } from './storage.js';
 import { MiniGamesController } from './games.js';
 
-const DEFAULT_WORD_IMG = 'https://placehold.co/600x400/d1c4b0/4a3f35?text=Tiếng+Hà+Tĩnh';
-const DEFAULT_COMMUNITY_IMG = 'https://placehold.co/600x400/d1c4b0/4a3f35?text=Hà+Tĩnh';
+const DEFAULT_WORD_IMG = 'https://placehold.co/640x400/EAE2D3/5C4D40?text=Ti%E1%BA%BFng+H%C3%A0+T%C4%A9nh';
+const DEFAULT_COMMUNITY_IMG = 'https://placehold.co/640x400/EAE2D3/5C4D40?text=H%C3%A0+T%C4%A9nh';
 
 const WORDS_PER_PAGE = 9;
 const VIDEOS_PER_PAGE = 6;
@@ -28,6 +28,8 @@ const state = {
     activeTab: 'dictionary',       // 'dictionary' | 'videos' | 'community' | 'games' | 'about' | 'admin'
     activeAdminSubTab: 'pending',  // 'pending' | 'words' | 'videos' | 'posts'
     activeLetter: '',
+    communitySearch: '',
+    cloudStatus: { status: 'syncing', text: 'Đang kết nối...' },
     wordPage: 1,
     videoPage: 1,
     communityPage: 1,
@@ -149,24 +151,58 @@ function showToast(message, isError = false) {
     }, 3200);
 }
 
-function setCloudStatus(status, text) {
+function updateCloudStatusVisibility() {
     const dotWrapper = document.getElementById('cloudStatusDot');
     const statusText = document.getElementById('cloudStatusText');
     if (!dotWrapper || !statusText) return;
 
+    const { status, text } = state.cloudStatus;
+    const shouldShow = state.isAdmin || status === 'error';
+
+    dotWrapper.className = 'ed-cloud-status flex-shrink-0';
+    if (status === 'connected') dotWrapper.classList.add('is-connected');
+    else if (status === 'error') dotWrapper.classList.add('is-error');
+    if (!shouldShow) dotWrapper.classList.add('hidden');
+
     const dot = dotWrapper.querySelector('span:first-child');
     statusText.textContent = text;
-
-    if (status === 'connected') {
-        dotWrapper.className = 'inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 flex-shrink-0';
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-    } else if (status === 'error') {
-        dotWrapper.className = 'inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300 flex-shrink-0';
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-600';
-    } else {
-        dotWrapper.className = 'inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full bg-vintage-200 text-vintage-700 border border-vintage-300 flex-shrink-0';
-        if (dot) dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping';
+    if (dot) {
+        if (status === 'connected') dot.className = 'w-1.5 h-1.5 rounded-full bg-sage';
+        else if (status === 'error') dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-700';
+        else dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-600 animate-ping';
     }
+}
+
+function setCloudStatus(status, text) {
+    state.cloudStatus = { status, text };
+    updateCloudStatusVisibility();
+}
+
+function isPressPost(post, safeSourceUrl) {
+    if (safeSourceUrl) return true;
+    const author = String(post?.author || '');
+    return /(?:báo|cổng thông tin|đài|ttxvn|vnexpress|tuổi trẻ|thanh niên|nhân dân|dantri|vietnamnet|vtv|vov)/i.test(author);
+}
+
+function getSourceDisplayName(safeSourceUrl, author) {
+    const trimmedAuthor = String(author || '').trim();
+    if (trimmedAuthor && /(?:báo|cổng thông tin|đài|ttxvn|vnexpress|tuổi trẻ|thanh niên|nhân dân|dantri|vietnamnet|vtv|vov)/i.test(trimmedAuthor)) {
+        return trimmedAuthor;
+    }
+    try {
+        return new URL(safeSourceUrl).hostname.replace(/^www\./, '');
+    } catch {
+        return trimmedAuthor || 'Nguồn tham khảo';
+    }
+}
+
+function resolveEditorialImg(url, fallback) {
+    const safe = sanitizeHttpUrl(url);
+    if (!safe) return fallback;
+    if (/placehold\.co|via\.placeholder\.com/i.test(safe) && !safe.includes('EAE2D3')) {
+        return fallback;
+    }
+    return safe;
 }
 
 // --- CHUẨN HÓA CHỮ CÁI & PHÂN TRANG DÙNG CHUNG ---
@@ -212,25 +248,27 @@ function renderPagination(containerId, totalItems, currentPage, totalPages, onPa
     }
 
     const prevBtn = `
-        <button type="button" class="page-btn" onclick="${onPageFnName}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>
-            <i class="fa-solid fa-chevron-left text-[10px] mr-1"></i>Trang trước
+        <button type="button" class="page-btn gap-1" onclick="${onPageFnName}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>
+            <svg class="ed-icon ed-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+            <span>Trang trước</span>
         </button>
     `;
 
     const pageBtns = pages.map(p => {
         if (p === '...') {
-            return `<span class="px-1.5 text-xs text-vintage-600 select-none">...</span>`;
+            return `<span class="px-1.5 text-sm text-vintage-700 select-none">...</span>`;
         }
         return `<button type="button" class="page-btn ${p === currentPage ? 'active' : ''}" onclick="${onPageFnName}(${p})">${p}</button>`;
     }).join('');
 
     const nextBtn = `
-        <button type="button" class="page-btn" onclick="${onPageFnName}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>
-            Trang sau<i class="fa-solid fa-chevron-right text-[10px] ml-1"></i>
+        <button type="button" class="page-btn gap-1" onclick="${onPageFnName}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>
+            <span>Trang sau</span>
+            <svg class="ed-icon ed-icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
     `;
 
-    const info = `<span class="text-xs font-semibold text-vintage-700 ml-1 sm:ml-2">Trang ${currentPage} / ${totalPages}</span>`;
+    const info = `<span class="text-sm font-medium text-vintage-700 ml-1 sm:ml-2">Trang ${currentPage} / ${totalPages}</span>`;
     container.innerHTML = `${prevBtn}<div class="flex items-center gap-1 flex-wrap justify-center">${pageBtns}</div>${nextBtn}${info}`;
 }
 
@@ -254,6 +292,12 @@ function applyMainTabVisibility() {
     const heroSection = document.getElementById('heroSection');
     if (heroSection) heroSection.classList.toggle('hidden', state.activeTab !== 'dictionary');
 
+    const communityHero = document.getElementById('communityHero');
+    if (communityHero) communityHero.classList.toggle('hidden', state.activeTab !== 'community');
+
+    const gamesHero = document.getElementById('gamesHero');
+    if (gamesHero) gamesHero.classList.toggle('hidden', state.activeTab !== 'games');
+
     const totalPending = state.pendingWords.length + state.pendingVideos.length + state.pendingPosts.length;
     const noticeBar = document.getElementById('adminNoticeBar');
     if (noticeBar) {
@@ -273,6 +317,7 @@ window.switchMainTab = function (tab, subTab = null, shouldScroll = true) {
     }
 
     applyMainTabVisibility();
+    window.observeRevealElements?.();
 
     if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -381,8 +426,8 @@ function updateHeaderUI() {
         const dropRole = document.getElementById('dropUserRole');
         if (dropRole) {
             dropRole.innerHTML = state.isAdmin
-                ? `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span><span>Quản trị viên (Admin)</span>`
-                : `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span><span>Thành viên</span>`;
+                ? `<span class="w-1.5 h-1.5 rounded-full bg-terracotta"></span><span>Quản trị viên (Admin)</span>`
+                : `<span class="w-1.5 h-1.5 rounded-full bg-sage"></span><span>Thành viên</span>`;
         }
 
         if (adminPanelLink) adminPanelLink.classList.toggle('hidden', !state.isAdmin);
@@ -399,6 +444,7 @@ function updateHeaderUI() {
         }
     }
 
+    updateCloudStatusVisibility();
     applyMainTabVisibility();
     renderWords();
     renderVideos();
@@ -430,7 +476,7 @@ function renderAdminPagedList({
     setPageStateFn(safePage);
 
     if (filtered.length === 0) {
-        container.innerHTML = `<p class="text-center text-xs text-vintage-700 py-6 italic bg-vintage-100 rounded-2xl border border-vintage-200">${escapeHtml(emptyMessage)}</p>`;
+        container.innerHTML = `<p class="text-center text-sm text-vintage-700 py-6 italic bg-vintage-100 rounded border border-vintage-300">${escapeHtml(emptyMessage)}</p>`;
         renderPagination(paginationId, 0, 1, 1, setPageFnName);
         return;
     }
@@ -455,11 +501,11 @@ function renderAdminWordList() {
         setPageFnName: 'setAdminWordPage',
         emptyMessage: 'Không tìm thấy từ vựng nào phù hợp.',
         renderRowFn: w => `
-            <div class="bg-white border border-vintage-200 p-3 rounded-xl flex justify-between items-center text-xs gap-2">
-                <span class="truncate min-w-0"><b>${escapeHtml(w.word)}</b> - ${escapeHtml(w.meaning)}</span>
+            <div class="ed-admin-row">
+                <span class="truncate min-w-0 text-vintage-900"><b>${escapeHtml(w.word)}</b> — ${escapeHtml(w.meaning)}</span>
                 <div class="flex items-center gap-1.5 flex-shrink-0">
-                    <button type="button" onclick="quickEditImage(${w.id})" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1.5 rounded-lg cursor-pointer" title="Sửa ảnh"><i class="fa-solid fa-pen text-[10px]"></i> Sửa ảnh</button>
-                    <button type="button" onclick="deleteOfficialWord(${w.id})" class="bg-rose-600 hover:bg-rose-700 text-white px-2.5 py-1.5 rounded-lg cursor-pointer" title="Xóa từ"><i class="fa-solid fa-trash text-[10px]"></i> Xóa từ</button>
+                    <button type="button" onclick="quickEditImage(${w.id})" class="ed-btn ed-btn-secondary ed-btn-compact" title="Sửa ảnh">Sửa ảnh</button>
+                    <button type="button" onclick="deleteOfficialWord(${w.id})" class="ed-btn ed-btn-danger ed-btn-compact" title="Xóa từ">Xóa từ</button>
                 </div>
             </div>
         `
@@ -480,12 +526,12 @@ function renderAdminVideoList() {
         setPageFnName: 'setAdminVideoPage',
         emptyMessage: 'Không tìm thấy video nào phù hợp.',
         renderRowFn: v => `
-            <div class="bg-white border border-vintage-200 p-3 rounded-xl flex justify-between items-center text-xs gap-2">
-                <div class="flex items-center gap-2 min-w-0">
-                    <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase flex-shrink-0 ${v.category === 'folksong' ? 'bg-amber-600 text-white' : 'bg-sage text-white'}">${v.category === 'folksong' ? 'Ví Giặm' : 'Giao tiếp'}</span>
+            <div class="ed-admin-row">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span class="ed-kicker flex-shrink-0 ${v.category === 'folksong' ? '' : 'ed-kicker-sage'}">${v.category === 'folksong' ? 'Ví Giặm' : 'Giao tiếp'}</span>
                     <span class="truncate font-semibold text-vintage-900">${escapeHtml(v.title)}</span>
                 </div>
-                <button type="button" onclick="deleteOfficialVideo(${v.id})" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg flex-shrink-0 cursor-pointer" title="Xóa video"><i class="fa-solid fa-trash text-[10px] mr-1"></i>Xóa</button>
+                <button type="button" onclick="deleteOfficialVideo(${v.id})" class="ed-btn ed-btn-danger ed-btn-compact flex-shrink-0" title="Xóa video">Xóa</button>
             </div>
         `
     });
@@ -507,12 +553,12 @@ function renderAdminPostList() {
         setPageFnName: 'setAdminPostPage',
         emptyMessage: 'Không tìm thấy bài viết nào phù hợp.',
         renderRowFn: p => `
-            <div class="bg-white border border-vintage-200 p-3 rounded-xl flex justify-between items-center text-xs gap-2">
+            <div class="ed-admin-row">
                 <div class="min-w-0">
                     <span class="font-bold text-vintage-900 truncate block">${escapeHtml(p.title)}</span>
-                    <span class="text-[11px] text-vintage-600">Tác giả: ${escapeHtml(p.author)}</span>
+                    <span class="text-xs text-vintage-700">Tác giả: ${escapeHtml(p.author)}</span>
                 </div>
-                <button type="button" onclick="deleteOfficialCommunity(${p.id})" class="bg-rose-600 hover:bg-rose-700 text-white px-3 py-1.5 rounded-lg flex-shrink-0 cursor-pointer" title="Xóa bài viết"><i class="fa-solid fa-trash text-[10px] mr-1"></i>Xóa</button>
+                <button type="button" onclick="deleteOfficialCommunity(${p.id})" class="ed-btn ed-btn-danger ed-btn-compact flex-shrink-0" title="Xóa bài viết">Xóa</button>
             </div>
         `
     });
@@ -688,9 +734,7 @@ window.openProfileModal = function () {
     const roleBadge = document.getElementById('profileRoleBadge');
     if (roleBadge) {
         roleBadge.textContent = state.isAdmin ? 'Quản trị viên (Admin)' : 'Thành viên cộng đồng';
-        roleBadge.className = state.isAdmin
-            ? 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300'
-            : 'text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-vintage-200 text-vintage-800 border border-vintage-300';
+        roleBadge.className = state.isAdmin ? 'ed-kicker' : 'ed-kicker ed-kicker-sage';
     }
 
     const nameInput = document.getElementById('profileFullName');
@@ -757,37 +801,37 @@ window.openMyContributions = async function () {
         if (error) throw error;
 
         if (!data || data.length === 0) {
-            listEl.innerHTML = '<p class="text-xs text-vintage-700 italic py-8 text-center bg-vintage-100 rounded-2xl border border-vintage-200">Bạn chưa đóng góp từ vựng nào. Hãy bấm nút "+ Đóng góp" để chia sẻ từ đầu tiên nhé!</p>';
+            listEl.innerHTML = '<p class="text-sm text-vintage-700 italic py-8 text-center bg-vintage-200/40 rounded border border-vintage-300">Bạn chưa đóng góp từ vựng nào. Hãy bấm nút "Đóng góp từ ngữ" để chia sẻ từ đầu tiên nhé!</p>';
             return;
         }
 
         listEl.innerHTML = data.map(w => {
             let statusBadge = '';
             if (w.status === 'approved') {
-                statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex-shrink-0"><i class="fa-solid fa-check mr-0.5"></i> Đã duyệt</span>';
+                statusBadge = '<span class="ed-kicker ed-kicker-sage flex-shrink-0">Đã duyệt</span>';
             } else if (w.status === 'pending') {
-                statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 flex-shrink-0"><i class="fa-solid fa-clock mr-0.5"></i> Chờ duyệt</span>';
+                statusBadge = '<span class="ed-kicker flex-shrink-0">Chờ duyệt</span>';
             } else {
-                statusBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 flex-shrink-0"><i class="fa-solid fa-xmark mr-0.5"></i> Từ chối</span>';
+                statusBadge = '<span class="ed-kicker text-rose-800 flex-shrink-0">Từ chối</span>';
             }
 
             const dateStr = w.created_at ? new Date(w.created_at).toLocaleDateString('vi-VN') : '';
 
             return `
-                <div class="bg-white border border-vintage-200 p-3 rounded-2xl flex items-center justify-between gap-3 text-xs shadow-sm">
+                <div class="ed-admin-row">
                     <div class="min-w-0">
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <span class="font-bold text-sm font-serif text-terracotta">${escapeHtml(w.word)}</span>
-                            <span class="text-vintage-600 text-[11px]">— ${escapeHtml(w.meaning)}</span>
+                            <span class="font-bold text-base font-serif text-terracotta">${escapeHtml(w.word)}</span>
+                            <span class="text-vintage-700 text-sm">— ${escapeHtml(w.meaning)}</span>
                         </div>
-                        ${dateStr ? `<span class="text-[10px] text-vintage-600 block mt-0.5">Ngày gửi: ${dateStr}</span>` : ''}
+                        ${dateStr ? `<span class="text-xs text-vintage-700 block mt-0.5">Ngày gửi: ${dateStr}</span>` : ''}
                     </div>
                     ${statusBadge}
                 </div>
             `;
         }).join('');
     } catch (err) {
-        listEl.innerHTML = `<p class="text-xs text-rose-600 py-4 text-center">Lỗi tải dữ liệu: ${escapeHtml(err.message)}</p>`;
+        listEl.innerHTML = `<p class="text-sm text-rose-800 py-4 text-center">Lỗi tải dữ liệu: ${escapeHtml(err.message)}</p>`;
     }
 };
 
@@ -885,46 +929,38 @@ function renderWords() {
 
     emptyState?.classList.add('hidden');
     grid.innerHTML = pageItems.map(item => {
-        const imgSrc = item.image_url || DEFAULT_WORD_IMG;
+        const imgSrc = resolveEditorialImg(item.image_url, DEFAULT_WORD_IMG);
         const adminControls = state.isAdmin ? `
-            <div class="absolute top-3 right-3 flex items-center gap-1.5" onclick="event.stopPropagation()">
-                <button type="button" onclick="quickEditImage(${item.id})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs w-8 h-8 rounded-full flex items-center justify-center shadow-md transition cursor-pointer" title="Sửa ảnh">
-                    <i class="fa-solid fa-pen text-[10px]"></i>
-                </button>
-                <button type="button" onclick="deleteOfficialWord(${item.id})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs w-8 h-8 rounded-full flex items-center justify-center shadow-md transition cursor-pointer" title="Xóa từ này">
-                    <i class="fa-solid fa-trash text-[10px]"></i>
-                </button>
+            <div class="flex items-center gap-1.5 flex-shrink-0" onclick="event.stopPropagation()">
+                <button type="button" onclick="quickEditImage(${item.id})" class="ed-btn ed-btn-secondary ed-btn-compact" title="Sửa ảnh">Sửa ảnh</button>
+                <button type="button" onclick="deleteOfficialWord(${item.id})" class="ed-btn ed-btn-danger ed-btn-compact" title="Xóa từ này">Xóa</button>
             </div>
         ` : '';
 
         return `
-            <div onclick="openWordDetail(${item.id})" class="bg-vintage-50 rounded-3xl border border-vintage-300 shadow-sm hover:shadow-lg transition-all duration-300 overflow-hidden flex flex-col group cursor-pointer relative">
-                <div class="relative h-44 overflow-hidden bg-vintage-200">
-                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.word)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.onerror=null;this.src='${DEFAULT_WORD_IMG}'">
-                    <div class="absolute inset-0 bg-gradient-to-t from-vintage-900/60 via-transparent to-transparent"></div>
-                    <span class="absolute top-3 left-3 bg-vintage-50/90 backdrop-blur-md text-vintage-900 text-[10px] font-bold px-2 py-0.5 rounded uppercase tracking-wider border border-vintage-300">Phương ngữ</span>
-                    ${adminControls}
-                    <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between text-white">
-                        <h4 class="text-2xl font-extrabold tracking-tight font-serif">${escapeHtml(item.word)}</h4>
-                        <span class="w-7 h-7 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-xs group-hover:bg-terracotta transition">
-                            <i class="fa-solid fa-arrow-right"></i>
-                        </span>
-                    </div>
+            <article onclick="openWordDetail(${item.id})" class="ed-card ed-card-clickable ed-word-card">
+                <div class="ed-card-media">
+                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(item.word)}" onerror="this.onerror=null;this.src='${DEFAULT_WORD_IMG}'">
                 </div>
-                <div class="p-5 flex-grow flex flex-col justify-between space-y-3">
-                    <div>
-                        <p class="text-[10px] font-bold text-vintage-700/60 uppercase tracking-wider mb-1">Nghĩa phổ thông</p>
-                        <p class="text-sm font-bold text-vintage-900 font-serif line-clamp-1">${escapeHtml(item.meaning)}</p>
+                <div class="ed-card-body">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="ed-kicker">Phương ngữ</span>
+                        ${adminControls}
                     </div>
-                    <p class="text-xs text-vintage-700 italic bg-vintage-100 p-2.5 rounded-xl border border-vintage-200 line-clamp-2">
+                    <h4 class="ed-card-title">${escapeHtml(item.word)}</h4>
+                    <div>
+                        <p class="text-sm font-semibold text-vintage-900 line-clamp-2">${escapeHtml(item.meaning)}</p>
+                    </div>
+                    <p class="ed-context-quote line-clamp-2">
                         "${escapeHtml(item.context || 'Đang cập nhật ngữ cảnh...')}"
                     </p>
                 </div>
-            </div>
+            </article>
         `;
     }).join('');
 
     renderPagination('wordPagination', filtered.length, currentPage, totalPages, 'setWordPage');
+    window.observeRevealElements?.();
 }
 
 window.filterDictionary = function () {
@@ -938,7 +974,7 @@ window.openWordDetail = function (id) {
     if (!wordObj) return;
 
     state.selectedWordId = id;
-    document.getElementById('modalImage').src = wordObj.image_url || DEFAULT_WORD_IMG;
+    document.getElementById('modalImage').src = resolveEditorialImg(wordObj.image_url, DEFAULT_WORD_IMG);
     document.getElementById('modalWord').textContent = wordObj.word;
     document.getElementById('modalMeaning').textContent = wordObj.meaning;
     document.getElementById('modalContext').textContent = wordObj.context ? `"${wordObj.context}"` : 'Chưa có ngữ cảnh minh họa.';
@@ -985,7 +1021,7 @@ function renderVideos() {
     );
 
     if (list.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-center text-xs text-vintage-700 py-8 italic">Chưa có video nào trong mục này.</p>`;
+        grid.innerHTML = `<p class="col-span-full text-center text-sm text-vintage-700 py-8 italic">Chưa có video nào trong mục này.</p>`;
         state.videoPage = 1;
         renderPagination('videoPagination', 0, 1, 1, 'setVideoPage');
         return;
@@ -998,32 +1034,30 @@ function renderVideos() {
         const videoId = extractYouTubeId(vid.youtube_url);
         const embedUrl = videoId ? `https://www.youtube.com/embed/${videoId}` : '';
         const isFolk = vid.category === 'folksong';
-        const badgeClass = isFolk ? 'bg-amber-600 text-white' : 'bg-sage text-white';
+        const kickerClass = isFolk ? '' : 'ed-kicker-sage';
         const badgeText = isFolk ? 'Ví Giặm' : 'Giao tiếp';
 
         const deleteBtn = state.isAdmin ? `
-            <button type="button" onclick="deleteOfficialVideo(${vid.id})" class="bg-rose-600 hover:bg-rose-700 text-white text-xs w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 cursor-pointer" title="Xóa video">
-                <i class="fa-solid fa-trash text-[10px]"></i>
-            </button>
+            <button type="button" onclick="deleteOfficialVideo(${vid.id})" class="ed-btn ed-btn-danger ed-btn-compact flex-shrink-0" title="Xóa video">Xóa</button>
         ` : '';
 
         return `
-            <div class="bg-vintage-100 rounded-3xl overflow-hidden border border-vintage-300 shadow-sm flex flex-col justify-between">
-                <div class="relative aspect-video bg-black">
+            <article class="ed-card">
+                <div class="relative aspect-video bg-vintage-900 border-b border-vintage-300">
                     ${embedUrl
                 ? `<iframe src="${embedUrl}" class="w-full h-full" frameborder="0" allowfullscreen loading="lazy"></iframe>`
-                : `<div class="w-full h-full flex items-center justify-center text-white text-xs p-4 text-center">Link YouTube không hợp lệ</div>`
+                : `<div class="w-full h-full flex items-center justify-center text-vintage-100 text-sm p-4 text-center">Link YouTube không hợp lệ</div>`
             }
                 </div>
-                <div class="p-5 space-y-2 flex justify-between items-start gap-2">
-                    <div>
-                        <span class="inline-block px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${badgeClass}">${badgeText}</span>
-                        <h4 class="font-serif font-bold text-base text-vintage-900 line-clamp-1 mt-1">${escapeHtml(vid.title)}</h4>
-                        <p class="text-xs text-vintage-700 italic line-clamp-2 mt-1">${escapeHtml(vid.description || 'Đang cập nhật mô tả văn hóa...')}</p>
+                <div class="ed-card-body">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="ed-kicker ${kickerClass}">${badgeText}</span>
+                        ${deleteBtn}
                     </div>
-                    ${deleteBtn}
+                    <h4 class="ed-card-title line-clamp-2">${escapeHtml(vid.title)}</h4>
+                    <p class="ed-card-text italic line-clamp-2">${escapeHtml(vid.description || 'Đang cập nhật mô tả văn hóa...')}</p>
                 </div>
-            </div>
+            </article>
         `;
     }).join('');
 
@@ -1041,71 +1075,76 @@ window.switchVideoTab = function (tab) {
 
     Object.entries(tabs).forEach(([key, btn]) => {
         if (!btn) return;
-        if (key === tab) {
-            btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-terracotta text-white shadow cursor-pointer';
-        } else {
-            btn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-vintage-200 text-vintage-800 hover:bg-vintage-300 cursor-pointer';
-        }
+        btn.className = key === tab ? 'ed-filter-tab active' : 'ed-filter-tab';
     });
 
     renderVideos();
 };
 
 // --- CỘNG ĐỒNG & DI SẢN ---
+window.filterCommunityPosts = function () {
+    state.communitySearch = document.getElementById('communitySearchInput')?.value || '';
+    state.communityPage = 1;
+    renderCommunityPosts();
+};
+
 function renderCommunityPosts() {
     const grid = document.getElementById('communityFeedGrid');
     if (!grid) return;
 
-    if (state.approvedPosts.length === 0) {
-        grid.innerHTML = `<p class="col-span-full text-center text-xs text-vintage-700 py-8 italic">Chưa có bài viết cộng đồng nào.</p>`;
+    const searchInput = document.getElementById('communitySearchInput');
+    if (searchInput) state.communitySearch = searchInput.value;
+    const kw = (state.communitySearch || '').trim().toLowerCase();
+
+    const filteredPosts = kw
+        ? state.approvedPosts.filter(p =>
+            (p.title && p.title.toLowerCase().includes(kw)) ||
+            (p.author && p.author.toLowerCase().includes(kw)) ||
+            (p.content && p.content.toLowerCase().includes(kw))
+        )
+        : state.approvedPosts;
+
+    if (filteredPosts.length === 0) {
+        grid.innerHTML = `<p class="col-span-full text-center text-sm text-vintage-700 py-8 italic">${kw ? 'Không tìm thấy bài viết phù hợp với từ khóa.' : 'Chưa có bài viết cộng đồng nào.'}</p>`;
         state.communityPage = 1;
         renderPagination('communityPagination', 0, 1, 1, 'setCommunityPage');
         return;
     }
 
-    const { pageItems, currentPage, totalPages } = paginateItems(state.approvedPosts, state.communityPage, COMMUNITY_PER_PAGE);
+    const { pageItems, currentPage, totalPages } = paginateItems(filteredPosts, state.communityPage, COMMUNITY_PER_PAGE);
     state.communityPage = currentPage;
 
     grid.innerHTML = pageItems.map(post => {
-        const imgSrc = sanitizeHttpUrl(post.image_url) || DEFAULT_COMMUNITY_IMG;
+        const imgSrc = resolveEditorialImg(post.image_url, DEFAULT_COMMUNITY_IMG);
         const safeSourceUrl = sanitizeHttpUrl(post.source_url);
-        const deleteBtn = state.isAdmin ? `
-            <button type="button" onclick="event.stopPropagation(); deleteOfficialCommunity(${post.id})" class="absolute top-3 right-3 z-10 bg-rose-600 hover:bg-rose-700 text-white text-xs w-8 h-8 rounded-full flex items-center justify-center shadow-md cursor-pointer" title="Xóa bài viết">
-                <i class="fa-solid fa-trash text-[10px]"></i>
-            </button>
-        ` : '';
+        const isPress = isPressPost(post, safeSourceUrl);
+        const categoryLabel = isPress ? 'Tin từ báo' : 'Bài từ cộng đồng';
+        const kickerClass = isPress ? '' : 'ed-kicker-sage';
 
-        const sourceBtn = safeSourceUrl ? `
-            <a href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
-                class="inline-flex items-center gap-1 text-[11px] font-bold text-sage hover:text-vintage-900 bg-sage-light border border-sage/30 px-2.5 py-1 rounded-lg transition">
-                <span>Đọc bài gốc</span>
-                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-            </a>
+        const deleteBtn = state.isAdmin ? `
+            <button type="button" onclick="event.stopPropagation(); deleteOfficialCommunity(${post.id})" class="ed-btn ed-btn-danger ed-btn-compact flex-shrink-0" title="Xóa bài viết">Xóa</button>
         ` : '';
 
         return `
-            <div onclick="openCommunityDetail(${post.id})"
-                class="bg-vintage-100 rounded-3xl overflow-hidden border border-vintage-300 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between relative cursor-pointer group">
-                <div>
-                    <div class="relative h-48 bg-vintage-200 overflow-hidden">
-                        <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(post.title)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" onerror="this.onerror=null;this.src='${DEFAULT_COMMUNITY_IMG}'">
+            <article onclick="openCommunityDetail(${post.id})" class="ed-card ed-card-clickable">
+                <div class="ed-card-media">
+                    <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(post.title)}" onerror="this.onerror=null;this.src='${DEFAULT_COMMUNITY_IMG}'">
+                </div>
+                <div class="ed-card-body">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="ed-kicker ${kickerClass}">${categoryLabel}</span>
                         ${deleteBtn}
                     </div>
-                    <div class="p-5 space-y-2">
-                        <span class="text-[11px] font-semibold text-terracotta"><i class="fa-solid fa-user-pen mr-1"></i> ${escapeHtml(post.author)}</span>
-                        <h4 class="font-serif font-bold text-base text-vintage-900 line-clamp-1 group-hover:text-terracotta transition">${escapeHtml(post.title)}</h4>
-                        <p class="text-xs text-vintage-700 line-clamp-3">${escapeHtml(post.content)}</p>
-                    </div>
+                    <h4 class="ed-card-title line-clamp-2">${escapeHtml(post.title)}</h4>
+                    ${post.author ? `<p class="text-sm font-medium text-vintage-700">Đăng bởi: ${escapeHtml(post.author)}</p>` : ''}
+                    <p class="ed-card-text line-clamp-3">${escapeHtml(post.content)}</p>
                 </div>
-                <div class="px-5 pb-4 pt-2 border-t border-vintage-200/80 flex items-center justify-between gap-2">
-                    <div>${sourceBtn}</div>
-                    <span class="text-[11px] font-semibold text-terracotta group-hover:translate-x-0.5 transition-transform ml-auto">Xem chi tiết →</span>
-                </div>
-            </div>
+            </article>
         `;
     }).join('');
 
-    renderPagination('communityPagination', state.approvedPosts.length, currentPage, totalPages, 'setCommunityPage');
+    renderPagination('communityPagination', filteredPosts.length, currentPage, totalPages, 'setCommunityPage');
+    window.observeRevealElements?.();
 }
 
 window.openCommunityDetail = function (id) {
@@ -1114,23 +1153,34 @@ window.openCommunityDetail = function (id) {
     if (!post) return;
 
     state.selectedPostId = id;
-    const imgSrc = sanitizeHttpUrl(post.image_url) || DEFAULT_COMMUNITY_IMG;
+    const imgSrc = resolveEditorialImg(post.image_url, DEFAULT_COMMUNITY_IMG);
     const safeSourceUrl = sanitizeHttpUrl(post.source_url);
+    const isPress = isPressPost(post, safeSourceUrl);
 
     const imgEl = document.getElementById('commDetailImage');
+    const badgeEl = document.getElementById('commDetailBadge');
     const titleEl = document.getElementById('commDetailTitle');
     const authorEl = document.getElementById('commDetailAuthor');
     const contentEl = document.getElementById('commDetailContent');
     const sourceBtn = document.getElementById('commDetailSourceBtn');
 
     if (imgEl) imgEl.src = imgSrc;
+    if (badgeEl) {
+        badgeEl.textContent = isPress ? 'Tin từ báo' : 'Bài từ cộng đồng';
+        badgeEl.className = isPress ? 'ed-kicker' : 'ed-kicker ed-kicker-sage';
+    }
     if (titleEl) titleEl.textContent = post.title || '';
-    if (authorEl) authorEl.innerHTML = `<i class="fa-solid fa-user-pen"></i> <span>${escapeHtml(post.author || '')}</span>`;
+    if (authorEl) {
+        authorEl.textContent = post.author ? `Người đăng: ${post.author}` : '';
+        authorEl.classList.toggle('hidden', !post.author);
+    }
     if (contentEl) contentEl.innerHTML = linkifySafeText(post.content || '');
 
     if (sourceBtn) {
         if (safeSourceUrl) {
+            const sourceName = getSourceDisplayName(safeSourceUrl, post.author);
             sourceBtn.href = safeSourceUrl;
+            sourceBtn.innerHTML = `<span>Nguồn: ${escapeHtml(sourceName)}</span><span class="ed-arrow" aria-hidden="true">↗</span>`;
             sourceBtn.classList.remove('hidden');
         } else {
             sourceBtn.href = '#';
@@ -1381,12 +1431,12 @@ function renderAdminPanel() {
 
     if (subPendingBtn) {
         subPendingBtn.innerHTML = totalPending > 0
-            ? `<i class="fa-solid fa-clock-rotate-left"></i> Chờ duyệt <span class="admin-tab-badge">${totalPending}</span>`
-            : `<i class="fa-solid fa-clock-rotate-left"></i> Chờ duyệt (0)`;
+            ? `Chờ duyệt <span class="admin-tab-badge">${totalPending}</span>`
+            : `Chờ duyệt (0)`;
     }
-    if (subWordsBtn) subWordsBtn.innerHTML = `<i class="fa-solid fa-book"></i> Từ vựng (${state.approvedWords.length})`;
-    if (subVideosBtn) subVideosBtn.innerHTML = `<i class="fa-solid fa-video"></i> Video (${state.approvedVideos.length})`;
-    if (subPostsBtn) subPostsBtn.innerHTML = `<i class="fa-solid fa-id-card"></i> Bài viết (${state.approvedPosts.length})`;
+    if (subWordsBtn) subWordsBtn.textContent = `Từ vựng (${state.approvedWords.length})`;
+    if (subVideosBtn) subVideosBtn.textContent = `Video (${state.approvedVideos.length})`;
+    if (subPostsBtn) subPostsBtn.textContent = `Bài viết (${state.approvedPosts.length})`;
 
     if (pendingBadge) pendingBadge.textContent = `${totalPending} chờ duyệt`;
 
@@ -1401,65 +1451,53 @@ function renderAdminPanel() {
     if (pendingContainer) {
         const pendingHtml = [
             ...state.pendingWords.map(w => `
-                <div class="bg-white border border-amber-300 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                <div class="ed-pending-row">
                     <div class="space-y-1">
-                        <span class="inline-block bg-terracotta text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Từ vựng mới</span>
-                        <p class="font-bold text-sm text-vintage-900">${escapeHtml(w.word)} — <span class="font-normal">${escapeHtml(w.meaning)}</span></p>
-                        ${w.context ? `<p class="text-vintage-700 italic">"${escapeHtml(w.context)}"</p>` : ''}
+                        <span class="ed-kicker">Từ vựng mới</span>
+                        <p class="font-bold text-base text-vintage-900 font-serif">${escapeHtml(w.word)} — <span class="font-sans font-normal text-sm">${escapeHtml(w.meaning)}</span></p>
+                        ${w.context ? `<p class="text-sm text-vintage-700 italic">"${escapeHtml(w.context)}"</p>` : ''}
                     </div>
                     <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
-                        <button type="button" onclick="approveItem('words', ${w.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl cursor-pointer">
-                            <i class="fa-solid fa-check mr-1"></i> Duyệt
-                        </button>
-                        <button type="button" onclick="rejectItem('words', ${w.id})" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-xl cursor-pointer">
-                            <i class="fa-solid fa-xmark mr-1"></i> Từ chối
-                        </button>
+                        <button type="button" onclick="approveItem('words', ${w.id})" class="ed-btn ed-btn-sage ed-btn-compact">Duyệt</button>
+                        <button type="button" onclick="rejectItem('words', ${w.id})" class="ed-btn ed-btn-danger ed-btn-compact">Từ chối</button>
                     </div>
                 </div>
             `),
             ...state.pendingVideos.map(v => `
-                <div class="bg-white border border-amber-300 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
-                    <div class="space-y-1">
-                        <span class="inline-block bg-amber-600 text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Video mới</span>
-                        <p class="font-bold text-sm text-vintage-900">${escapeHtml(v.title)}</p>
-                        <p class="text-vintage-700 truncate max-w-md">${escapeHtml(v.youtube_url)}</p>
+                <div class="ed-pending-row">
+                    <div class="space-y-1 min-w-0">
+                        <span class="ed-kicker">Video mới</span>
+                        <p class="font-bold text-base text-vintage-900 font-serif">${escapeHtml(v.title)}</p>
+                        <p class="text-sm text-vintage-700 truncate max-w-md">${escapeHtml(v.youtube_url)}</p>
                     </div>
                     <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
-                        <button type="button" onclick="approveItem('videos', ${v.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl cursor-pointer">
-                            <i class="fa-solid fa-check mr-1"></i> Duyệt
-                        </button>
-                        <button type="button" onclick="rejectItem('videos', ${v.id})" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-xl cursor-pointer">
-                            <i class="fa-solid fa-xmark mr-1"></i> Từ chối
-                        </button>
+                        <button type="button" onclick="approveItem('videos', ${v.id})" class="ed-btn ed-btn-sage ed-btn-compact">Duyệt</button>
+                        <button type="button" onclick="rejectItem('videos', ${v.id})" class="ed-btn ed-btn-danger ed-btn-compact">Từ chối</button>
                     </div>
                 </div>
             `),
             ...state.pendingPosts.map(p => {
                 const safeSourceUrl = sanitizeHttpUrl(p.source_url);
                 const sourceLinkHtml = safeSourceUrl ? `
-                    <p class="text-[11px] text-sage font-semibold break-all pt-0.5">
-                        <i class="fa-solid fa-link mr-1"></i>Nguồn bài báo:
-                        <a href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer" class="underline hover:text-terracotta">
-                            ${escapeHtml(safeSourceUrl)} <i class="fa-solid fa-arrow-up-right-from-square text-[9px] ml-0.5"></i>
+                    <p class="text-sm text-sage font-medium break-all pt-0.5">
+                        Nguồn bài báo:
+                        <a href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer" class="ed-arrow-link inline-flex items-center gap-1 underline hover:text-terracotta">
+                            <span>${escapeHtml(safeSourceUrl)}</span><span class="ed-arrow" aria-hidden="true">↗</span>
                         </a>
                     </p>
                 ` : '';
 
                 return `
-                <div class="bg-white border border-amber-300 p-4 rounded-2xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 text-xs">
+                <div class="ed-pending-row">
                     <div class="space-y-1 min-w-0">
-                        <span class="inline-block bg-sage text-white text-[10px] font-bold px-2 py-0.5 rounded uppercase">Bài viết mới</span>
-                        <p class="font-bold text-sm text-vintage-900">${escapeHtml(p.title)} <span class="font-normal text-vintage-600">(${escapeHtml(p.author)})</span></p>
-                        <p class="text-vintage-700 line-clamp-2">${escapeHtml(p.content)}</p>
+                        <span class="ed-kicker ed-kicker-sage">Bài viết mới</span>
+                        <p class="font-bold text-base text-vintage-900 font-serif">${escapeHtml(p.title)} <span class="font-sans font-normal text-sm text-vintage-700">(${escapeHtml(p.author)})</span></p>
+                        <p class="text-sm text-vintage-700 line-clamp-2">${escapeHtml(p.content)}</p>
                         ${sourceLinkHtml}
                     </div>
                     <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
-                        <button type="button" onclick="approveItem('community_posts', ${p.id})" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3.5 py-2 rounded-xl cursor-pointer">
-                            <i class="fa-solid fa-check mr-1"></i> Duyệt
-                        </button>
-                        <button type="button" onclick="rejectItem('community_posts', ${p.id})" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2 rounded-xl cursor-pointer">
-                            <i class="fa-solid fa-xmark mr-1"></i> Từ chối
-                        </button>
+                        <button type="button" onclick="approveItem('community_posts', ${p.id})" class="ed-btn ed-btn-sage ed-btn-compact">Duyệt</button>
+                        <button type="button" onclick="rejectItem('community_posts', ${p.id})" class="ed-btn ed-btn-danger ed-btn-compact">Từ chối</button>
                     </div>
                 </div>
             `;
@@ -1630,7 +1668,22 @@ window.importDataJSON = async function (event) {
 };
 
 // --- BINDING SỰ KIỆN MINI-GAMES ---
-window.switchGameMode = (mode) => games.switchMode(mode);
+function syncGameTabEditorialStyles(mode) {
+    const map = {
+        multipleChoice: document.getElementById('tabMultipleChoice'),
+        fillBlank: document.getElementById('tabFillBlank'),
+        unscramble: document.getElementById('tabUnscramble')
+    };
+    Object.entries(map).forEach(([k, btn]) => {
+        if (!btn) return;
+        btn.className = k === mode ? 'ed-game-tab active' : 'ed-game-tab';
+    });
+}
+
+window.switchGameMode = (mode) => {
+    games.switchMode(mode);
+    syncGameTabEditorialStyles(mode);
+};
 window.checkMCQAnswer = (sel, cor) => games.checkMCQ(sel, cor);
 window.nextMCQ = () => { games.mcqState.index += 1; games.renderMCQ(); };
 window.restartMCQ = () => { games.resetAll(); games.renderMCQ(); };
@@ -1647,8 +1700,25 @@ window.restartUnscramble = () => { games.resetAll(); games.renderUnscramble(); }
 let chatChannel = null;
 let presenceChannel = null;
 let chatLastSent = 0;
+let chatTooltipTimer = null;
+
+function hideChatTooltip() {
+    clearTimeout(chatTooltipTimer);
+    document.getElementById('chatFabTooltip')?.classList.add('is-hidden');
+}
+
+function initChatTooltip() {
+    const tip = document.getElementById('chatFabTooltip');
+    if (!tip) return;
+    tip.classList.remove('is-hidden');
+    clearTimeout(chatTooltipTimer);
+    chatTooltipTimer = setTimeout(() => {
+        tip.classList.add('is-hidden');
+    }, 5000);
+}
 
 window.openChatPanel = function () {
+    hideChatTooltip();
     document.getElementById('chatPanel')?.classList.remove('hidden');
     initChatUI();
     subscribeChat();
@@ -1658,6 +1728,58 @@ window.closeChatPanel = function () {
     document.getElementById('chatPanel')?.classList.add('hidden');
     unsubscribeChat();
 };
+
+const OVERLAY_MODAL_IDS = [
+    'loginModal',
+    'profileModal',
+    'myContribModal',
+    'detailModal',
+    'contributeModal',
+    'batchModal',
+    'videoModal',
+    'communityModal',
+    'communityDetailModal'
+];
+
+function hasAnyOpenModal() {
+    return OVERLAY_MODAL_IDS.some(id => {
+        const el = document.getElementById(id);
+        return Boolean(el && !el.classList.contains('hidden'));
+    });
+}
+
+function initChatDismissHandlers() {
+    document.addEventListener('click', (e) => {
+        const chatPanel = document.getElementById('chatPanel');
+        if (!chatPanel || chatPanel.classList.contains('hidden')) return;
+        if (!(e.target instanceof Node) || !e.target.isConnected) return;
+
+        const chatFab = document.getElementById('chatFab');
+        const chatTooltip = document.getElementById('chatFabTooltip');
+        const loginModal = document.getElementById('loginModal');
+
+        if (
+            chatPanel.contains(e.target) ||
+            chatFab?.contains(e.target) ||
+            chatTooltip?.contains(e.target) ||
+            loginModal?.contains(e.target) ||
+            hasAnyOpenModal()
+        ) {
+            return;
+        }
+
+        window.closeChatPanel();
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const chatPanel = document.getElementById('chatPanel');
+        if (!chatPanel || chatPanel.classList.contains('hidden')) return;
+        if (hasAnyOpenModal()) return;
+
+        window.closeChatPanel();
+    });
+}
 
 function initChatUI() {
     updateChatHeaderAvatar();
@@ -1725,14 +1847,14 @@ async function loadChatMessages() {
         if (error) throw error;
 
         if (!data || data.length === 0) {
-            container.innerHTML = '<p class="text-xs text-vintage-700 italic py-8 text-center bg-vintage-100 rounded-2xl border border-vintage-200">Chưa có tin nhắn nào. Hãy là người đầu tiên mở đầu câu chuyện nhé!</p>';
+            container.innerHTML = '<p class="text-sm text-vintage-700 italic py-8 text-center bg-vintage-200/40 rounded border border-vintage-300">Chưa có tin nhắn nào. Hãy là người đầu tiên mở đầu câu chuyện nhé!</p>';
             return;
         }
 
         container.innerHTML = data.map(renderChatMessage).join('');
         container.scrollTop = container.scrollHeight;
     } catch (err) {
-        container.innerHTML = `<p class="text-xs text-rose-600 italic py-4 text-center">Lỗi tải tin nhắn: ${escapeHtml(err.message)}</p>`;
+        container.innerHTML = `<p class="text-sm text-rose-800 italic py-4 text-center">Lỗi tải tin nhắn: ${escapeHtml(err.message)}</p>`;
     }
 }
 
@@ -1747,26 +1869,26 @@ function renderChatMessage(msg) {
 
     const avatarHtml = safeAvatar
         ? `<img src="${escapeHtml(safeAvatar)}" class="w-7 h-7 rounded-full object-cover border border-vintage-300 flex-shrink-0" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\\'w-7 h-7 rounded-full bg-terracotta flex items-center justify-center text-white text-xs font-bold flex-shrink-0\\'>${escapeHtml(initial)}</div>'">`
-        : `<div class="w-7 h-7 rounded-full bg-terracotta flex items-center justify-center text-white text-xs font-bold flex-shrink-0 shadow-sm">${escapeHtml(initial)}</div>`;
+        : `<div class="w-7 h-7 rounded-full bg-terracotta flex items-center justify-center text-white text-xs font-bold flex-shrink-0">${escapeHtml(initial)}</div>`;
 
     const adminBadge = msg.is_admin_badge
-        ? `<span class="inline-block bg-terracotta text-white text-[9px] font-bold px-1.5 py-0.2 rounded uppercase tracking-wide ml-1 shadow-xs">Admin</span>`
+        ? `<span class="ed-kicker ml-1.5">Admin</span>`
         : '';
 
     const canDelete = state.isAdmin || (state.user && msg.user_id === state.user.id);
     const deleteBtn = canDelete
-        ? `<button type="button" onclick="deleteChatMessage(${msg.id})" class="text-[10px] text-vintage-500 hover:text-rose-600 ml-1.5 cursor-pointer transition" title="Xóa tin nhắn"><i class="fa-solid fa-trash-can"></i></button>`
+        ? `<button type="button" onclick="deleteChatMessage(${msg.id})" class="text-vintage-700 hover:text-rose-800 ml-1.5 cursor-pointer transition inline-flex items-center" title="Xóa tin nhắn" aria-label="Xóa tin nhắn"><svg class="ed-icon ed-icon-sm" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg></button>`
         : '';
 
     if (isMine) {
         return `
             <div class="flex justify-end gap-2 items-end group" data-msg-id="${msg.id}">
-                <div class="max-w-[80%] flex flex-col items-end">
-                    <div class="flex items-center gap-1 mb-0.5 pr-1">
+                <div class="max-w-[82%] flex flex-col items-end">
+                    <div class="flex items-center gap-1 mb-0.5 pr-0.5">
                         ${deleteBtn}
-                        <span class="text-[10px] text-vintage-500">${timeStr}</span>
+                        <span class="text-xs text-vintage-700">${timeStr}</span>
                     </div>
-                    <div class="bg-terracotta text-white text-xs px-3.5 py-2.5 rounded-2xl rounded-br-sm leading-relaxed break-words shadow-sm">
+                    <div class="ed-chat-bubble-mine break-words">
                         ${linkifySafeText(msg.content)}
                     </div>
                 </div>
@@ -1777,13 +1899,13 @@ function renderChatMessage(msg) {
         return `
             <div class="flex justify-start gap-2 items-end group" data-msg-id="${msg.id}">
                 ${avatarHtml}
-                <div class="max-w-[80%] flex flex-col items-start">
-                    <div class="flex items-center gap-1 mb-0.5 pl-1">
-                        <span class="text-[11px] font-bold text-vintage-800">${escapeHtml(senderName)}${adminBadge}</span>
-                        <span class="text-[10px] text-vintage-500 ml-1">${timeStr}</span>
+                <div class="max-w-[82%] flex flex-col items-start">
+                    <div class="flex items-center gap-1 mb-0.5 pl-0.5">
+                        <span class="text-xs font-bold text-vintage-900">${escapeHtml(senderName)}${adminBadge}</span>
+                        <span class="text-xs text-vintage-700 ml-1">${timeStr}</span>
                         ${deleteBtn}
                     </div>
-                    <div class="bg-vintage-200 text-vintage-900 text-xs px-3.5 py-2.5 rounded-2xl rounded-bl-sm leading-relaxed break-words border border-vintage-300/50 shadow-sm">
+                    <div class="ed-chat-bubble-other break-words">
                         ${linkifySafeText(msg.content)}
                     </div>
                 </div>
@@ -1838,7 +1960,7 @@ function setupPresence() {
             const count = Math.max(1, Object.keys(presenceState).length);
             const el = document.getElementById('chatOnlineCount');
             if (el) {
-                el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>${count} người đang online</span>`;
+                el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-sage animate-pulse"></span><span>${count} người đang online</span>`;
             }
         })
         .subscribe(async status => {
@@ -1919,10 +2041,13 @@ window.setChatChip = function (text) {
 
 // --- KHỞI CHẠY ỨNG DỤNG ---
 document.addEventListener('DOMContentLoaded', async () => {
+    initChatTooltip();
+    initChatDismissHandlers();
     await initAuth();
     updateHeaderUI();
     switchMainTab('dictionary', null, false);
     switchAdminSubTab('pending');
+    syncGameTabEditorialStyles(games.mode);
     await loadAllData(false);
 
     const chatInput = document.getElementById('chatInput');
