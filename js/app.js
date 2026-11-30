@@ -1118,30 +1118,45 @@ function renderCommunityPosts() {
     const { pageItems, currentPage, totalPages } = paginateItems(filteredPosts, state.communityPage, COMMUNITY_PER_PAGE);
     state.communityPage = currentPage;
 
-    grid.innerHTML = pageItems.map(post => {
+    grid.innerHTML = pageItems.map((post, index) => {
         const imgSrc = resolveEditorialImg(post.image_url, DEFAULT_COMMUNITY_IMG);
         const safeSourceUrl = sanitizeHttpUrl(post.source_url);
         const isPress = isPressPost(post, safeSourceUrl);
         const categoryLabel = isPress ? 'Tin từ báo' : 'Bài từ cộng đồng';
         const kickerClass = isPress ? '' : 'ed-kicker-sage';
+        const sourceName = safeSourceUrl ? getSourceDisplayName(safeSourceUrl, post.author) : '';
+        const issueIndex = String((currentPage - 1) * COMMUNITY_PER_PAGE + index + 1).padStart(2, '0');
+        const colophonText = sourceName
+            ? `Nguồn: ${sourceName}`
+            : (isPress ? 'Tư liệu báo chí' : 'Lưu trữ di sản Hà Tĩnh');
+        const authorLine = post.author
+            ? `<p class="ed-community-byline">Đăng bởi: <span>${escapeHtml(post.author)}</span></p>`
+            : '';
 
         const deleteBtn = state.isAdmin ? `
             <button type="button" onclick="event.stopPropagation(); deleteOfficialCommunity(${post.id})" class="ed-btn ed-btn-danger ed-btn-compact flex-shrink-0" title="Xóa bài viết">Xóa</button>
         ` : '';
 
         return `
-            <article onclick="openCommunityDetail(${post.id})" class="ed-card ed-card-clickable">
+            <article onclick="openCommunityDetail(${post.id})" class="ed-card ed-card-clickable ed-community-card">
                 <div class="ed-card-media">
                     <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(post.title)}" onerror="this.onerror=null;this.src='${DEFAULT_COMMUNITY_IMG}'">
                 </div>
                 <div class="ed-card-body">
-                    <div class="flex items-center justify-between gap-2">
+                    <div class="ed-community-kicker-row">
                         <span class="ed-kicker ${kickerClass}">${categoryLabel}</span>
-                        ${deleteBtn}
+                        <div class="flex items-center gap-2">
+                            <span class="ed-community-folio-num" aria-hidden="true">Số ${issueIndex}</span>
+                            ${deleteBtn}
+                        </div>
                     </div>
                     <h4 class="ed-card-title line-clamp-2">${escapeHtml(post.title)}</h4>
-                    ${post.author ? `<p class="text-sm font-medium text-vintage-700">Đăng bởi: ${escapeHtml(post.author)}</p>` : ''}
+                    ${authorLine}
                     <p class="ed-card-text line-clamp-3">${escapeHtml(post.content)}</p>
+                </div>
+                <div class="ed-card-footer ed-community-colophon">
+                    <span class="ed-community-source-label">${escapeHtml(colophonText)}</span>
+                    <span class="ed-community-edition-tag" aria-hidden="true">${isPress ? 'Báo chí' : 'Di sản'}</span>
                 </div>
             </article>
         `;

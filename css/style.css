@@ -413,15 +413,24 @@ h1, h2, h3, h4, .font-serif {
     pointer-events: none;
 }
 
-.ed-ink-sweep:hover,
 .ed-ink-sweep:focus-visible {
     color: var(--ed-bg-paper);
     border-color: var(--ed-accent-terracotta);
 }
 
-.ed-ink-sweep:hover::before,
 .ed-ink-sweep:focus-visible::before {
     transform: scaleX(1);
+}
+
+@media (hover: hover) {
+    .ed-ink-sweep:hover {
+        color: var(--ed-bg-paper);
+        border-color: var(--ed-accent-terracotta);
+    }
+
+    .ed-ink-sweep:hover::before {
+        transform: scaleX(1);
+    }
 }
 
 /* Nút vốn đã có sẵn nền đất nung #9E4733 (như + Đóng góp từ ngữ, Viết bài di sản) */
@@ -435,11 +444,18 @@ h1, h2, h3, h4, .font-serif {
     background-color: #7A3322;
 }
 
-.ed-btn-primary.ed-ink-sweep:hover,
 .ed-btn-primary.ed-ink-sweep:focus-visible {
     background-color: #9E4733;
     color: #F6F1E7;
     border-color: #7A3322;
+}
+
+@media (hover: hover) {
+    .ed-btn-primary.ed-ink-sweep:hover {
+        background-color: #9E4733;
+        color: #F6F1E7;
+        border-color: #7A3322;
+    }
 }
 
 .ed-speak-btn {
@@ -453,8 +469,10 @@ h1, h2, h3, h4, .font-serif {
     transition: transform 0.28s var(--ed-ease);
 }
 
-.ed-arrow-link:hover .ed-arrow {
-    transform: translate(3px, -3px);
+@media (hover: hover) {
+    .ed-arrow-link:hover .ed-arrow {
+        transform: translate(3px, -3px);
+    }
 }
 
 .ed-btn-sage {
@@ -674,13 +692,69 @@ h1, h2, h3, h4, .font-serif {
     border-bottom: 1px solid var(--ed-border-hairline);
 }
 
+/* Dải phân cách biên tập 1px + điểm nhấn đất nung cho tab Cộng đồng & Di sản */
+#panel-community .ed-section-header {
+    position: relative;
+}
+
+#panel-community .ed-section-header::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 64px;
+    height: 2px;
+    background-color: rgba(158, 71, 51, 0.78);
+    pointer-events: none;
+}
+
+.ed-community-folio-bar {
+    width: 100%;
+    max-width: 100%;
+    margin: 0.9rem 0 0 !important;
+    padding: 0 0 0.75rem;
+    border-bottom: 1px solid var(--ed-border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+}
+
+.ed-community-folio-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--ed-font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ed-accent-terracotta);
+}
+
+.ed-community-folio-mark {
+    display: inline-block;
+    width: 18px;
+    height: 1.5px;
+    background-color: rgba(158, 71, 51, 0.85);
+}
+
+.ed-community-folio-note {
+    font-family: var(--ed-font-serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ed-ink-secondary);
+}
+
 /* Lưới thẻ đồng bộ tuyệt đối trục ngang với tiêu đề & nút phía trên */
 #wordGrid,
 #videoGrid,
 #communityFeedGrid {
     width: 100%;
     max-width: 100%;
-    margin: 0;
+    margin-left: 0;
+    margin-right: 0;
     padding: 0;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -863,8 +937,81 @@ h1, h2, h3, h4, .font-serif {
     z-index: 3;
 }
 
-.ed-word-card:hover::before {
-    transform: scaleY(1);
+@media (hover: hover) {
+    .ed-word-card:hover::before {
+        transform: scaleY(1);
+    }
+}
+
+/* Sắc thái mục lục tạp chí di sản cho thẻ Cộng đồng & Di sản */
+.ed-community-kicker-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--ed-border-hairline);
+}
+
+.ed-community-kicker-row .ed-kicker::before {
+    content: "";
+    display: inline-block;
+    width: 12px;
+    height: 1.5px;
+    background-color: currentColor;
+    opacity: 0.78;
+}
+
+.ed-community-folio-num {
+    font-family: var(--ed-font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ed-ink-secondary);
+    opacity: 0.85;
+}
+
+.ed-community-byline {
+    font-family: var(--ed-font-serif);
+    font-style: italic;
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--ed-ink-secondary);
+}
+
+.ed-community-byline span {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--ed-ink-primary);
+}
+
+.ed-community-colophon {
+    margin-top: auto;
+    padding: 0.65rem 1.25rem;
+    background-color: rgba(239, 232, 218, 0.42);
+}
+
+.ed-community-source-label {
+    font-family: var(--ed-font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ed-ink-secondary);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ed-community-edition-tag {
+    flex-shrink: 0;
+    font-family: var(--ed-font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ed-accent-terracotta);
+    opacity: 0.85;
 }
 
 .ed-card-media {
@@ -993,8 +1140,10 @@ h1, h2, h3, h4, .font-serif {
     transition: transform 0.28s var(--ed-ease), opacity 0.45s var(--ed-ease);
 }
 
-.ed-video-card:hover {
-    transform: translateY(-2px);
+@media (hover: hover) {
+    .ed-video-card:hover {
+        transform: translateY(-2px);
+    }
 }
 
 .ed-video-media {
