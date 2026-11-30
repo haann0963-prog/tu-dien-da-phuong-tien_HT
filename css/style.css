@@ -1566,9 +1566,20 @@ h1, h2, h3, h4, .font-serif {
     background-color: var(--ed-bg-dark);
     color: var(--ed-ink-muted-dark);
     border-top: 1px solid var(--ed-border-strong);
-    padding: 2.25rem 1rem 4.75rem;
+    padding: 2.25rem 0 4.75rem;
     font-size: 14px;
 }
+
+/* Footer cùng trục ngang với .ed-main */
+.ed-footer-inner {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+    box-sizing: border-box;
+}
+@media (min-width: 640px)  { .ed-footer-inner { padding-inline: 1.5rem; } }
+@media (min-width: 1024px) { .ed-footer-inner { padding-inline: 2rem; } }
 
 /* ===== TOUCH TARGETS TRÊN MOBILE (>= 44x44px) ===== */
 @media (max-width: 640px) {
@@ -1720,6 +1731,16 @@ h1, h2, h3, h4, .font-serif {
     will-change: transform, opacity;
 }
 
+/* 7. Dấu tem mực khi chọn một từ */
+@keyframes edInkStamp {
+    0% { transform: scale(0.97); }
+    100% { transform: scale(1); }
+}
+.ed-word-card.is-stamped {
+    animation: edInkStamp 0.18s var(--ed-ease) both;
+    border-color: var(--ed-accent-terracotta);
+}
+
 /* ===== ACCESSIBILITY: GIẢM CHUYỂN ĐỘNG ===== */
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -1756,4 +1777,6 @@ h1, h2, h3, h4, .font-serif {
     .ed-chat-fab {
         transform: none !important;
     }
+
+    .ed-word-card.is-stamped { animation: none !important; }
 }

@@ -285,3 +285,13 @@ document.addEventListener('DOMContentLoaded', () => {
     initMagneticFab();
     initScrollReveal();
 });
+
+// Dấu tem mực: nhấn thẻ từ -> scale(0.97) -> 1 (không chạm logic mở chi tiết)
+document.addEventListener('click', (e) => {
+    const card = e.target.closest && e.target.closest('.ed-word-card');
+    if (!card) return;
+    card.classList.remove('is-stamped');
+    void card.offsetWidth;
+    card.classList.add('is-stamped');
+    setTimeout(() => card.classList.remove('is-stamped'), 260);
+}, true);
