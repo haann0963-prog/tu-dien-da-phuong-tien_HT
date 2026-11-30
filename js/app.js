@@ -292,6 +292,9 @@ function applyMainTabVisibility() {
     const heroSection = document.getElementById('heroSection');
     if (heroSection) heroSection.classList.toggle('hidden', state.activeTab !== 'dictionary');
 
+    const videosHero = document.getElementById('videosHero');
+    if (videosHero) videosHero.classList.toggle('hidden', state.activeTab !== 'videos');
+
     const communityHero = document.getElementById('communityHero');
     if (communityHero) communityHero.classList.toggle('hidden', state.activeTab !== 'community');
 
@@ -1042,10 +1045,10 @@ function renderVideos() {
         ` : '';
 
         return `
-            <article class="ed-card">
-                <div class="relative aspect-video bg-vintage-900 border-b border-vintage-300">
+            <article class="ed-card ed-video-card">
+                <div class="ed-video-media">
                     ${embedUrl
-                ? `<iframe src="${embedUrl}" class="w-full h-full" frameborder="0" allowfullscreen loading="lazy"></iframe>`
+                ? `<iframe src="${embedUrl}" frameborder="0" allowfullscreen loading="lazy"></iframe>`
                 : `<div class="w-full h-full flex items-center justify-center text-vintage-100 text-sm p-4 text-center">Link YouTube không hợp lệ</div>`
             }
                 </div>
@@ -1062,6 +1065,7 @@ function renderVideos() {
     }).join('');
 
     renderPagination('videoPagination', list.length, currentPage, totalPages, 'setVideoPage');
+    window.observeRevealElements?.();
 }
 
 window.switchVideoTab = function (tab) {

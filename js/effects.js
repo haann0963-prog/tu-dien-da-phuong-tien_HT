@@ -168,6 +168,7 @@ function initMagneticFab() {
 function initScrollReveal() {
     const grids = [
         document.getElementById('wordGrid'),
+        document.getElementById('videoGrid'),
         document.getElementById('communityFeedGrid')
     ].filter(Boolean);
 
@@ -263,7 +264,7 @@ function initScrollReveal() {
     const panelObserver = new MutationObserver(() => {
         observeRevealElements();
     });
-    ['panel-dictionary', 'panel-community'].forEach((id) => {
+    ['panel-dictionary', 'panel-videos', 'panel-community'].forEach((id) => {
         const panel = document.getElementById(id);
         if (panel) {
             panelObserver.observe(panel, { attributes: true, attributeFilter: ['class'] });

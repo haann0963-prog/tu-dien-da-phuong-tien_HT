@@ -252,7 +252,48 @@
         </section>
     </div><!-- /#heroSection -->
 
-    <!-- Hero Banner 2: Tab Cộng đồng & Di sản -->
+    <!-- Hero Banner 2: Tab Video & Ví Giặm -->
+    <section id="videosHero" class="hidden ed-hero ed-hero-compact ed-videos-hero">
+        <div class="ed-hero-pattern"></div>
+        <svg class="ed-videos-wave" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 95 Q 150 48, 300 95 T 600 95 T 900 95 T 1200 95" />
+            <path d="M0 118 Q 180 78, 360 118 T 720 118 T 1080 118 T 1200 110" />
+            <path d="M0 72 Q 140 110, 280 72 T 560 72 T 840 72 T 1120 72 T 1200 80" />
+        </svg>
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full space-y-4">
+            <div class="space-y-1.5 max-w-3xl">
+                <span class="ed-kicker ed-kicker-light">Không gian âm nhạc &amp; đời sống</span>
+                <h2 class="ed-hero-title text-vintage-100">
+                    Ngữ Điệu &amp; Dân Ca Ví&nbsp;Giặm
+                </h2>
+                <p class="text-sm sm:text-base text-vintage-200 font-normal">
+                    Nghe ngữ điệu sinh hoạt đời thường và các làn điệu dân ca Ví Giặm đặc trưng của Hà Tĩnh.
+                </p>
+            </div>
+
+            <div class="ed-videos-toolbar">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button type="button" onclick="switchVideoTab('all')" id="tabVidAll"
+                        class="ed-filter-tab active">Tất cả</button>
+                    <button type="button" onclick="switchVideoTab('communication')" id="tabVidComm"
+                        class="ed-filter-tab">Giao tiếp thường ngày</button>
+                    <button type="button" onclick="switchVideoTab('folksong')" id="tabVidSong"
+                        class="ed-filter-tab">Dân ca Ví Giặm</button>
+                </div>
+
+                <button type="button" onclick="openVideoModal()" class="ed-btn ed-btn-primary ed-ink-sweep flex-shrink-0">
+                    <svg class="ed-icon" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    <span>Thêm video tư liệu</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Hero Banner 3: Tab Cộng đồng & Di sản -->
     <section id="communityHero" class="hidden ed-community-hero">
         <div class="ed-hero-pattern"></div>
         <div
@@ -412,34 +453,6 @@
 
         <!-- TAB 2: Video Giao Tiếp & Dân Ca Ví, Giặm -->
         <section id="panel-videos" class="hidden ed-section scroll-mt-36 space-y-6">
-            <div class="ed-section-header">
-                <div>
-                    <span class="ed-kicker ed-kicker-sage">Không gian âm nhạc &amp; đời sống</span>
-                    <h3 class="text-2xl sm:text-3xl font-bold font-serif text-vintage-900 mt-1">
-                        Video Giao Tiếp Phương Ngữ &amp; Dân Ca Ví, Giặm
-                    </h3>
-                    <p class="ed-section-desc">Trải nghiệm ngữ điệu nói hằng ngày và các làn điệu dân ca Ví Giặm di sản
-                        phi vật thể.</p>
-                </div>
-                <div class="flex items-center gap-2 flex-wrap">
-                    <button type="button" onclick="switchVideoTab('all')" id="tabVidAll"
-                        class="ed-filter-tab active">Tất cả</button>
-                    <button type="button" onclick="switchVideoTab('communication')" id="tabVidComm"
-                        class="ed-filter-tab">Giao tiếp thường ngày</button>
-                    <button type="button" onclick="switchVideoTab('folksong')" id="tabVidSong" class="ed-filter-tab">Dân
-                        ca Ví Giặm</button>
-
-                    <button type="button" onclick="openVideoModal()" class="ed-btn ed-btn-secondary sm:ml-1">
-                        <svg class="ed-icon" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                            <polyline points="17 8 12 3 7 8" />
-                            <line x1="12" y1="3" x2="12" y2="15" />
-                        </svg>
-                        <span>Thêm video tư liệu</span>
-                    </button>
-                </div>
-            </div>
-
             <div id="videoGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
 
             <div id="videoPagination" class="flex items-center justify-center gap-2 pt-4 flex-wrap"></div>
