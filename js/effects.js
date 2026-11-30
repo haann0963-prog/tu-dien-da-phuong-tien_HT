@@ -277,6 +277,48 @@ function initScrollReveal() {
 }
 
 // --------------------------------------------------------------------------
+// 5. CHỈ BÁO GẠCH CHÂN TRƯỢT MƯỢT CHO THANH TAB CHÍNH (Editorial Tab Glide)
+// --------------------------------------------------------------------------
+function initNavTabGlide() {
+    const navBar = document.getElementById('mainNavBar');
+    const track = navBar?.querySelector('.min-w-max');
+    if (!navBar || !track) return;
+
+    let indicator = track.querySelector('.ed-nav-glide');
+    if (!indicator) {
+        indicator = document.createElement('span');
+        indicator.className = 'ed-nav-glide';
+        indicator.setAttribute('aria-hidden', 'true');
+        track.appendChild(indicator);
+    }
+
+    const syncIndicator = () => {
+        const activeBtn = track.querySelector('.main-nav-btn.active:not(.hidden)');
+        if (!activeBtn) {
+            navBar.classList.remove('has-nav-glide');
+            return;
+        }
+        const insetX = 10;
+        const x = activeBtn.offsetLeft + insetX;
+        const w = Math.max(24, activeBtn.offsetWidth - insetX * 2);
+        track.style.setProperty('--nav-glide-x', `${x}px`);
+        track.style.setProperty('--nav-glide-scale', (w / 100).toFixed(4));
+        navBar.classList.add('has-nav-glide');
+    };
+
+    const classObserver = new MutationObserver(() => {
+        requestAnimationFrame(syncIndicator);
+    });
+    track.querySelectorAll('.main-nav-btn').forEach((btn) => {
+        classObserver.observe(btn, { attributes: true, attributeFilter: ['class'] });
+    });
+
+    window.addEventListener('resize', () => requestAnimationFrame(syncIndicator), { passive: true });
+    document.fonts?.ready?.then(() => requestAnimationFrame(syncIndicator));
+    requestAnimationFrame(syncIndicator);
+}
+
+// --------------------------------------------------------------------------
 // KHỞI TẠO TOÀN BỘ HIỆU ỨNG ĐỢT 2
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
@@ -284,6 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initHeroSpotlight();
     initMagneticFab();
     initScrollReveal();
+    initNavTabGlide();
 });
 
 // Dấu tem mực: nhấn thẻ từ -> scale(0.97) -> 1 (không chạm logic mở chi tiết)

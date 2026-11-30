@@ -244,6 +244,32 @@ h1, h2, h3, h4, .font-serif {
     border-bottom: 1px solid var(--ed-border-hairline);
 }
 
+.ed-nav .min-w-max {
+    position: relative;
+}
+
+.ed-nav-glide {
+    position: absolute;
+    left: 0;
+    bottom: 6px;
+    width: 100px;
+    height: 2px;
+    background-color: var(--ed-accent-terracotta);
+    border-radius: 1px;
+    pointer-events: none;
+    opacity: 0;
+    transform-origin: left center;
+    transform: translate3d(var(--nav-glide-x, 0px), 0, 0) scaleX(var(--nav-glide-scale, 0));
+    transition:
+        transform 0.24s var(--ed-ease),
+        opacity 0.2s var(--ed-ease);
+    will-change: transform, opacity;
+}
+
+.ed-nav.has-nav-glide .ed-nav-glide {
+    opacity: 1;
+}
+
 .main-nav-btn {
     position: relative;
     display: inline-flex;
@@ -259,7 +285,10 @@ h1, h2, h3, h4, .font-serif {
     border: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: color 0.24s var(--ed-ease), background-color 0.24s var(--ed-ease);
+    transition:
+        color 0.22s var(--ed-ease),
+        background-color 0.22s var(--ed-ease),
+        transform 0.1s var(--ed-ease);
 }
 
 .main-nav-btn::after {
@@ -272,27 +301,37 @@ h1, h2, h3, h4, .font-serif {
     background-color: var(--ed-accent-terracotta);
     transform: scaleX(0);
     transform-origin: center;
-    transition: transform 0.34s var(--ed-ease);
+    transition: transform 0.24s var(--ed-ease), opacity 0.2s var(--ed-ease);
     pointer-events: none;
 }
 
-.main-nav-btn:hover {
-    background-color: var(--ed-bg-surface);
-    color: var(--ed-ink-primary);
+@media (hover: hover) {
+    .main-nav-btn:hover {
+        background-color: var(--ed-bg-surface);
+        color: var(--ed-ink-primary);
+    }
+
+    .main-nav-btn:hover::after {
+        transform: scaleX(1);
+    }
 }
 
-.main-nav-btn:hover::after {
-    transform: scaleX(1);
+.main-nav-btn:active {
+    transform: scale(0.97);
 }
 
 .main-nav-btn.active {
     color: var(--ed-accent-terracotta);
     background-color: rgba(158, 71, 51, 0.07);
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .main-nav-btn.active::after {
     transform: scaleX(1);
+}
+
+.ed-nav.has-nav-glide .main-nav-btn.active::after {
+    opacity: 0;
 }
 
 .admin-tab-badge {
@@ -1682,11 +1721,22 @@ h1, h2, h3, h4, .font-serif {
     }
 }
 
-/* 6. Editorial Motion Pro: Chuyển tab & mở modal chi tiết từ mượt mà (230ms) */
+/* 6. Editorial Motion Pro: Chuyển tab & mở modal chi tiết từ mượt mà (240ms) */
 @keyframes edTabEnter {
     0% {
         opacity: 0;
         transform: translateY(8px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes edFolioSettle {
+    0% {
+        opacity: 0;
+        transform: translateY(6px);
     }
     100% {
         opacity: 1;
@@ -1720,7 +1770,23 @@ h1, h2, h3, h4, .font-serif {
 #videosHero:not(.hidden),
 #communityHero:not(.hidden),
 #gamesHero:not(.hidden) {
-    animation: edTabEnter 0.23s var(--ed-ease) both;
+    animation: edTabEnter 0.24s var(--ed-ease) both;
+}
+
+.ed-section:not(.hidden) > .ed-section-header {
+    animation: edFolioSettle 0.24s var(--ed-ease) 0ms both;
+}
+
+.ed-section:not(.hidden) > .ed-community-folio-bar,
+.ed-section:not(.hidden) > .ed-letter-bar,
+.ed-games-panel:not(.hidden) > #gameActiveBox {
+    animation: edFolioSettle 0.24s var(--ed-ease) 45ms both;
+}
+
+.ed-section:not(.hidden) > #wordGrid,
+.ed-section:not(.hidden) > #videoGrid,
+.ed-section:not(.hidden) > #communityFeedGrid {
+    animation: edFolioSettle 0.24s var(--ed-ease) 80ms both;
 }
 
 .ed-modal-backdrop:not(.hidden) {
@@ -1755,7 +1821,14 @@ h1, h2, h3, h4, .font-serif {
     }
 
     .ed-section:not(.hidden),
+    .ed-section:not(.hidden) > .ed-section-header,
+    .ed-section:not(.hidden) > .ed-community-folio-bar,
+    .ed-section:not(.hidden) > .ed-letter-bar,
+    .ed-section:not(.hidden) > #wordGrid,
+    .ed-section:not(.hidden) > #videoGrid,
+    .ed-section:not(.hidden) > #communityFeedGrid,
     .ed-games-panel:not(.hidden),
+    .ed-games-panel:not(.hidden) > #gameActiveBox,
     #heroSection:not(.hidden),
     #videosHero:not(.hidden),
     #communityHero:not(.hidden),
@@ -1763,6 +1836,10 @@ h1, h2, h3, h4, .font-serif {
     .ed-modal-backdrop:not(.hidden),
     .ed-modal-backdrop:not(.hidden) .ed-modal-card {
         animation: none !important;
+    }
+
+    .ed-nav-glide {
+        transition: none !important;
     }
 
     .ed-reveal {
