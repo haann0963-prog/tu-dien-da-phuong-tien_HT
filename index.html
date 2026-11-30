@@ -74,37 +74,83 @@
                 </div>
             </div>
 
-            <!-- Role Control & Action -->
-            <div class="flex items-center space-x-1.5 sm:space-x-3 flex-shrink-0">
-                <div
-                    class="flex items-center space-x-1.5 bg-vintage-200 px-2 sm:px-3 py-1.5 rounded-xl border border-vintage-300 text-[11px] sm:text-xs">
-                    <span id="roleLabel" class="hidden md:inline font-bold text-terracotta">Chế độ: Khách</span>
-                    <button type="button" onclick="toggleAdminMode()" id="adminToggleBtn"
-                        class="bg-terracotta hover:bg-terracotta-dark text-white px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">Quản
-                        trị (Admin)</button>
-                </div>
-                <div class="flex items-center gap-1.5 sm:gap-2">
-                    <button type="button" onclick="openAddModal()"
-                        class="inline-flex items-center space-x-1 sm:space-x-1.5 bg-terracotta hover:bg-terracotta-dark text-white text-[11px] sm:text-sm font-semibold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-sm transition active:scale-95 cursor-pointer">
-                        <i class="fa-solid fa-plus-circle"></i>
-                        <span>Đóng góp</span>
+            <!-- User & Action Controls -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
+                <!-- Nút Đóng góp (luôn hiển thị) -->
+                <button type="button" onclick="openAddModal()"
+                    class="inline-flex items-center space-x-1 sm:space-x-1.5 bg-terracotta hover:bg-terracotta-dark text-white text-[11px] sm:text-sm font-semibold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-sm transition active:scale-95 cursor-pointer">
+                    <i class="fa-solid fa-plus-circle"></i>
+                    <span>Đóng góp</span>
+                </button>
+
+                <!-- Chưa đăng nhập: Nút Đăng nhập / Đăng ký -->
+                <button type="button" id="loginBtn" onclick="openLoginModal()"
+                    class="inline-flex items-center gap-1.5 bg-vintage-200 hover:bg-vintage-300 text-vintage-900 text-xs font-bold px-3 py-2 rounded-xl border border-vintage-300 transition cursor-pointer shadow-sm">
+                    <i class="fa-solid fa-right-to-bracket text-terracotta"></i>
+                    <span class="hidden sm:inline">Đăng nhập / Đăng ký</span>
+                    <span class="sm:hidden">Đăng nhập</span>
+                </button>
+
+                <!-- Đã đăng nhập: Avatar Gmail + Dropdown Menu -->
+                <div id="userMenuWrapper" class="hidden relative">
+                    <button type="button" id="userAvatarBtn" onclick="toggleUserMenu()"
+                        class="flex items-center gap-1.5 cursor-pointer group focus:outline-none p-1 rounded-full hover:bg-vintage-200 transition">
+                        <div id="userAvatarEl"
+                            class="w-8 h-8 sm:w-9 sm:h-9 rounded-full overflow-hidden border-2 border-vintage-300 bg-terracotta flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-sm flex-shrink-0">
+                            ?
+                        </div>
+                        <i
+                            class="fa-solid fa-chevron-down text-[10px] text-vintage-600 group-hover:text-vintage-900 transition mr-0.5"></i>
                     </button>
-                    <button type="button" onclick="openBatchModal()"
-                        class="inline-flex items-center space-x-1.5 bg-sage hover:bg-sage/80 text-white text-xs sm:text-sm font-semibold px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl shadow-sm transition active:scale-95 cursor-pointer"
-                        title="Tải lên tệp chứa nhiều từ vựng">
-                        <i class="fa-solid fa-file-arrow-up"></i>
-                        <span class="hidden md:inline">Tải tệp từ</span>
-                    </button>
+
+                    <!-- Dropdown Menu -->
+                    <div id="userDropdown"
+                        class="hidden absolute right-0 top-full mt-2 w-56 bg-vintage-50 border border-vintage-300 rounded-2xl shadow-xl z-50 overflow-hidden divide-y divide-vintage-200">
+                        <div class="p-3.5 bg-vintage-100">
+                            <div id="dropUserName" class="font-bold text-xs text-vintage-900 truncate">Người dùng</div>
+                            <div id="dropUserRole"
+                                class="text-[10px] text-vintage-600 font-semibold mt-0.5 flex items-center gap-1">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                                <span>Thành viên</span>
+                            </div>
+                        </div>
+                        <div class="py-1">
+                            <button type="button" onclick="openProfileModal()"
+                                class="w-full text-left px-3.5 py-2 text-xs font-semibold text-vintage-800 hover:bg-vintage-100 flex items-center gap-2 cursor-pointer transition">
+                                <i class="fa-solid fa-user w-4 text-terracotta text-center"></i>
+                                <span>Hồ sơ của tôi</span>
+                            </button>
+                            <button type="button" onclick="openMyContributions()"
+                                class="w-full text-left px-3.5 py-2 text-xs font-semibold text-vintage-800 hover:bg-vintage-100 flex items-center gap-2 cursor-pointer transition">
+                                <i class="fa-solid fa-list-check w-4 text-sage text-center"></i>
+                                <span>Từ tôi đóng góp</span>
+                            </button>
+                            <button type="button" id="adminPanelLink" onclick="switchMainTab('admin'); closeUserMenu()"
+                                class="hidden w-full text-left px-3.5 py-2 text-xs font-semibold text-terracotta hover:bg-vintage-100 flex items-center gap-2 cursor-pointer transition">
+                                <i class="fa-solid fa-shield-halved w-4 text-center"></i>
+                                <span>Trang quản trị</span>
+                            </button>
+                        </div>
+                        <div class="py-1">
+                            <button type="button" onclick="signOut()"
+                                class="w-full text-left px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 flex items-center gap-2 cursor-pointer transition">
+                                <i class="fa-solid fa-right-from-bracket w-4 text-center"></i>
+                                <span>Đăng xuất</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
     </header>
 
     <!-- Main Navigation Tab Bar -->
-    <nav id="mainNavBar" class="sticky top-[80px] z-30 bg-vintage-100/95 backdrop-blur-md border-b border-vintage-300 shadow-sm">
+    <nav id="mainNavBar"
+        class="sticky top-[80px] z-30 bg-vintage-100/95 backdrop-blur-md border-b border-vintage-300 shadow-sm">
         <div class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 overflow-x-auto whitespace-nowrap custom-scrollbar">
             <div class="flex items-center gap-1.5 py-2 min-w-max">
-                <button type="button" id="navTab-dictionary" onclick="switchMainTab('dictionary')" class="main-nav-btn active">
+                <button type="button" id="navTab-dictionary" onclick="switchMainTab('dictionary')"
+                    class="main-nav-btn active">
                     <i class="fa-solid fa-book"></i>
                     <span>Từ điển phương ngữ</span>
                 </button>
@@ -118,7 +164,7 @@
                 </button>
                 <button type="button" id="navTab-games" onclick="switchMainTab('games')" class="main-nav-btn">
                     <i class="fa-solid fa-gamepad"></i>
-                    <span>Sân chơi Mini-game</span>
+                    <span>Mini-game</span>
                 </button>
                 <button type="button" id="navTab-about" onclick="switchMainTab('about')" class="main-nav-btn">
                     <i class="fa-solid fa-flask"></i>
@@ -134,39 +180,40 @@
 
     <!-- Hero Search Section (hiện ở Tab Từ điển) -->
     <div id="heroSection">
-    <section
-        class="relative bg-gradient-to-b from-[#2c251f] via-[#4a3f35] to-[#3a3028] text-vintage-50 py-14 sm:py-16 px-4 overflow-hidden">
-        <div
-            class="absolute inset-0 opacity-10 bg-[radial-gradient(#d1c4b0_1px,transparent_1px)] [background-size:16px_16px]">
-        </div>
-        <div class="max-w-3xl mx-auto text-center relative z-10 space-y-6">
-            <span
-                class="inline-flex items-center space-x-2 bg-vintage-900/80 border border-vintage-700 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider text-amber-200">
-                <i class="fa-solid fa-feather text-amber-400"></i>
-                <span>Mô, tê, răng, rứa - Đậm đà hồn quê xứ Nghệ</span>
-            </span>
-            <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight font-serif leading-tight">
-                Hơi thở mộc mạc từ <span class="text-amber-400 italic">miền đất gió Lào</span>
-            </h2>
-            <p class="text-sm sm:text-base text-vintage-200 max-w-xl mx-auto font-light">
-                Tra cứu kho tàng phương ngữ, ca dao tục ngữ, dân ca Ví giặm, hình ảnh di sản văn hóa và không gian giao
-                tiếp đậm đà bản sắc Hà Tĩnh.
-            </p>
+        <section
+            class="relative bg-gradient-to-b from-[#2c251f] via-[#4a3f35] to-[#3a3028] text-vintage-50 py-14 sm:py-16 px-4 overflow-hidden">
+            <div
+                class="absolute inset-0 opacity-10 bg-[radial-gradient(#d1c4b0_1px,transparent_1px)] [background-size:16px_16px]">
+            </div>
+            <div class="max-w-3xl mx-auto text-center relative z-10 space-y-6">
+                <span
+                    class="inline-flex items-center space-x-2 bg-vintage-900/80 border border-vintage-700 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider text-amber-200">
+                    <i class="fa-solid fa-feather text-amber-400"></i>
+                    <span>Mô, tê, răng, rứa - Đậm đà hồn quê xứ Nghệ</span>
+                </span>
+                <h2 class="text-3xl sm:text-5xl font-extrabold tracking-tight font-serif leading-tight">
+                    Hơi thở mộc mạc từ <span class="text-amber-400 italic">miền đất gió Lào</span>
+                </h2>
+                <p class="text-sm sm:text-base text-vintage-200 max-w-xl mx-auto font-light">
+                    Tra cứu kho tàng phương ngữ, ca dao tục ngữ, dân ca Ví giặm, hình ảnh di sản văn hóa và không gian
+                    giao
+                    tiếp đậm đà bản sắc Hà Tĩnh.
+                </p>
 
-            <!-- Search Bar -->
-            <div class="pt-2 max-w-xl mx-auto">
-                <div
-                    class="relative flex items-center shadow-2xl rounded-2xl overflow-hidden bg-white p-2 border border-vintage-300">
-                    <span class="pl-3 text-vintage-600 text-lg">
-                        <i class="fa-solid fa-magnifying-glass"></i>
-                    </span>
-                    <input type="text" id="searchInput" oninput="filterDictionary()"
-                        placeholder="Tìm kiếm từ vựng, ý nghĩa, câu ca dao (VD: đọi, ngái, nỏ, mần...)"
-                        class="w-full py-2.5 px-3 text-vintage-900 text-sm placeholder-vintage-600/50 focus:outline-none">
+                <!-- Search Bar -->
+                <div class="pt-2 max-w-xl mx-auto">
+                    <div
+                        class="relative flex items-center shadow-2xl rounded-2xl overflow-hidden bg-white p-2 border border-vintage-300">
+                        <span class="pl-3 text-vintage-600 text-lg">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </span>
+                        <input type="text" id="searchInput" oninput="filterDictionary()"
+                            placeholder="Tìm kiếm từ vựng, ý nghĩa, câu ca dao (VD: đọi, ngái, nỏ, mần...)"
+                            class="w-full py-2.5 px-3 text-vintage-900 text-sm placeholder-vintage-600/50 focus:outline-none">
+                    </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
     </div><!-- /#heroSection -->
 
     <!-- Main Content Grid -->
@@ -215,7 +262,8 @@
                 class="bg-vintage-50 border border-vintage-300 rounded-2xl p-3 flex flex-wrap items-center gap-1.5 shadow-sm">
                 <span class="text-[11px] font-bold text-vintage-700 mr-1"><i
                         class="fa-solid fa-font text-terracotta mr-1"></i>Lọc chữ cái:</span>
-                <button type="button" data-letter="" onclick="filterByLetter('')" class="letter-btn active">Tất cả</button>
+                <button type="button" data-letter="" onclick="filterByLetter('')" class="letter-btn active">Tất
+                    cả</button>
                 <button type="button" data-letter="A" onclick="filterByLetter('A')" class="letter-btn">A</button>
                 <button type="button" data-letter="B" onclick="filterByLetter('B')" class="letter-btn">B</button>
                 <button type="button" data-letter="C" onclick="filterByLetter('C')" class="letter-btn">C</button>
@@ -396,7 +444,8 @@
                         <span
                             class="bg-terracotta text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">Quản
                             trị hệ thống</span>
-                        <h3 class="text-xl font-bold font-serif text-vintage-900 mt-1">Bảng Phê Duyệt &amp; Quản Trị Đóng
+                        <h3 class="text-xl font-bold font-serif text-vintage-900 mt-1">Bảng Phê Duyệt &amp; Quản Trị
+                            Đóng
                             Góp</h3>
                         <p class="text-xs text-vintage-700">Mọi thao tác duyệt, sửa, xóa được lưu trực tiếp lên cơ sở dữ
                             liệu đám mây Supabase và đồng bộ tức thì.</p>
@@ -416,8 +465,14 @@
                             <input type="file" id="importFile" accept=".json" onchange="importDataJSON(event)"
                                 class="hidden">
                         </label>
+                        <button type="button" onclick="openBatchModal()"
+                            class="bg-sage hover:bg-sage/80 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition shadow-sm cursor-pointer"
+                            title="Tải lên tệp chứa nhiều từ vựng">
+                            <i class="fa-solid fa-file-arrow-up mr-1"></i> Tải tệp từ
+                        </button>
                         <span id="pendingCountBadge"
-                            class="bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-full">0 chờ duyệt</span>
+                            class="bg-amber-500 text-white text-xs font-bold px-3 py-1.5 rounded-full">0 chờ
+                            duyệt</span>
                     </div>
                 </div>
 
@@ -501,36 +556,111 @@
         </div>
     </footer>
 
-    <!-- Modal: Admin Login -->
-    <div id="adminLoginModal"
-        class="fixed inset-0 z-50 hidden bg-vintage-900/70 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-vintage-50 w-full max-w-md rounded-3xl shadow-2xl p-6 space-y-5 border border-vintage-300">
+    <!-- Modal: Unified Login (Google OAuth + Email) -->
+    <div id="loginModal"
+        class="fixed inset-0 z-50 hidden bg-vintage-900/70 backdrop-blur-sm flex items-center justify-center p-4"
+        onclick="if (event.target === this) closeLoginModal()">
+        <div class="bg-vintage-50 w-full max-w-sm rounded-3xl shadow-2xl p-6 space-y-4 border border-vintage-300">
             <div class="flex items-center justify-between border-b border-vintage-200 pb-3">
-                <h3 class="text-lg font-bold font-serif text-vintage-900"><i
-                        class="fa-solid fa-shield-halved text-terracotta mr-1.5"></i> Đăng nhập Quản trị viên</h3>
-                <button type="button" onclick="closeAdminLoginModal()"
-                    class="text-vintage-700 hover:text-vintage-900 cursor-pointer"><i
-                        class="fa-solid fa-xmark text-lg"></i></button>
+                <h3 class="text-base font-bold font-serif text-vintage-900 flex items-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket text-terracotta"></i>
+                    <span>Đăng nhập</span>
+                </h3>
+                <button type="button" onclick="closeLoginModal()"
+                    class="text-vintage-700 hover:text-vintage-900 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
             </div>
-            <form id="adminLoginForm" onsubmit="submitAdminLogin(event)" class="space-y-4">
+            <p class="text-xs text-vintage-700 text-center">Đăng nhập — Để chat và đóng góp từ cùng cộng đồng</p>
+            <button type="button" onclick="signInWithGoogle()"
+                class="w-full flex items-center justify-center gap-3 bg-white border-2 border-vintage-300 hover:border-terracotta text-vintage-900 text-xs sm:text-sm font-bold py-2.5 sm:py-3 rounded-2xl transition shadow-sm cursor-pointer hover:shadow-md">
+                <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" class="w-5 h-5"
+                    alt="Google logo">
+                <span>Tiếp tục với Google</span>
+            </button>
+            <div class="flex items-center gap-3">
+                <div class="flex-1 h-px bg-vintage-300"></div>
+                <span class="text-[11px] text-vintage-600 font-medium">hoặc dùng email</span>
+                <div class="flex-1 h-px bg-vintage-300"></div>
+            </div>
+            <form id="emailLoginForm" onsubmit="submitEmailLogin(event)" class="space-y-3">
                 <div>
-                    <label class="block text-[10px] font-bold text-vintage-800 uppercase mb-1">Email quản trị *</label>
-                    <input type="email" id="adminEmailInput" required placeholder="Nhập email tài khoản Admin..."
-                        class="w-full bg-vintage-100 border border-vintage-300 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-terracotta focus:outline-none text-vintage-900">
+                    <label class="block text-[10px] font-bold text-vintage-800 uppercase mb-1">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="Nhập email của bạn..."
+                        class="w-full bg-vintage-100 border border-vintage-300 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-terracotta focus:outline-none text-vintage-900">
                 </div>
                 <div>
-                    <label class="block text-[10px] font-bold text-vintage-800 uppercase mb-1">Mật khẩu *</label>
-                    <input type="password" id="adminPasswordInput" required placeholder="Nhập mật khẩu..."
-                        class="w-full bg-vintage-100 border border-vintage-300 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-terracotta focus:outline-none text-vintage-900">
+                    <label class="block text-[10px] font-bold text-vintage-800 uppercase mb-1">Mật khẩu</label>
+                    <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu..."
+                        class="w-full bg-vintage-100 border border-vintage-300 rounded-xl px-3.5 py-2 text-xs focus:ring-2 focus:ring-terracotta focus:outline-none text-vintage-900">
                 </div>
-                <div class="flex justify-end space-x-2 pt-2">
-                    <button type="button" onclick="closeAdminLoginModal()"
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closeLoginModal()"
                         class="bg-vintage-200 hover:bg-vintage-300 text-vintage-900 text-xs font-semibold px-4 py-2 rounded-xl transition cursor-pointer">Hủy</button>
-                    <button type="submit" id="adminLoginSubmitBtn"
+                    <button type="submit" id="emailLoginBtn"
                         class="bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold px-5 py-2 rounded-xl shadow transition cursor-pointer">Đăng
                         nhập</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Modal: Profile (Hồ sơ của tôi) -->
+    <div id="profileModal"
+        class="fixed inset-0 z-50 hidden bg-vintage-900/70 backdrop-blur-sm flex items-center justify-center p-4"
+        onclick="if (event.target === this) closeProfileModal()">
+        <div class="bg-vintage-50 w-full max-w-sm rounded-3xl shadow-2xl p-6 space-y-4 border border-vintage-300">
+            <div class="flex items-center justify-between border-b border-vintage-200 pb-3">
+                <h3 class="text-base font-bold font-serif text-vintage-900 flex items-center gap-2">
+                    <i class="fa-solid fa-user text-terracotta"></i>
+                    <span>Hồ sơ của tôi</span>
+                </h3>
+                <button type="button" onclick="closeProfileModal()"
+                    class="text-vintage-700 hover:text-vintage-900 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="flex flex-col items-center gap-2 py-2">
+                <div id="profileAvatarLarge"
+                    class="w-20 h-20 rounded-full overflow-hidden bg-terracotta flex items-center justify-center text-white text-3xl font-bold border-4 border-vintage-300 shadow-md">
+                    ?</div>
+                <div id="profileEmailDisplay" class="text-xs text-vintage-600 font-medium"></div>
+                <div id="profileRoleBadge"
+                    class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-vintage-200 text-vintage-800">Thành viên
+                </div>
+            </div>
+            <div>
+                <label class="block text-[10px] font-bold text-vintage-800 uppercase mb-1">Tên hiển thị</label>
+                <input type="text" id="profileFullName" placeholder="Nhập tên của bạn..."
+                    class="w-full bg-vintage-100 border border-vintage-300 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-terracotta focus:outline-none text-vintage-900">
+            </div>
+            <div class="flex justify-end gap-2 pt-1">
+                <button type="button" onclick="closeProfileModal()"
+                    class="bg-vintage-200 hover:bg-vintage-300 text-vintage-900 text-xs font-semibold px-4 py-2 rounded-xl cursor-pointer">Hủy</button>
+                <button type="button" onclick="saveProfileName()"
+                    class="bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold px-4 py-2 rounded-xl shadow cursor-pointer">Lưu
+                    tên</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: My Contributions (Từ tôi đóng góp) -->
+    <div id="myContribModal"
+        class="fixed inset-0 z-50 hidden bg-vintage-900/70 backdrop-blur-sm flex items-center justify-center p-4"
+        onclick="if (event.target === this) closeMyContributions()">
+        <div
+            class="bg-vintage-50 w-full max-w-lg rounded-3xl shadow-2xl p-6 border border-vintage-300 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between border-b border-vintage-200 pb-3 mb-4">
+                <h3 class="text-base font-bold font-serif text-vintage-900 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check text-sage"></i>
+                    <span>Từ tôi đóng góp</span>
+                </h3>
+                <button type="button" onclick="closeMyContributions()"
+                    class="text-vintage-700 hover:text-vintage-900 cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div id="myContribList" class="space-y-2.5 overflow-y-auto custom-scrollbar flex-grow pr-1"></div>
         </div>
     </div>
 
@@ -832,18 +962,21 @@
         <div
             class="bg-vintage-50 w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden flex flex-col border border-vintage-300 max-h-[90vh]">
             <div class="relative h-52 sm:h-60 bg-vintage-200 flex-shrink-0">
-                <img id="commDetailImage" src="https://placehold.co/600x400/d1c4b0/4a3f35?text=Hà+Tĩnh" alt="Minh họa bài viết"
-                    class="w-full h-full object-cover"
+                <img id="commDetailImage" src="https://placehold.co/600x400/d1c4b0/4a3f35?text=Hà+Tĩnh"
+                    alt="Minh họa bài viết" class="w-full h-full object-cover"
                     onerror="this.src='https://placehold.co/600x400/d1c4b0/4a3f35?text=Hà+Tĩnh'">
-                <div class="absolute inset-0 bg-gradient-to-t from-vintage-900/85 via-vintage-900/30 to-transparent"></div>
+                <div class="absolute inset-0 bg-gradient-to-t from-vintage-900/85 via-vintage-900/30 to-transparent">
+                </div>
                 <button type="button" onclick="closeCommunityDetail()"
                     class="absolute top-4 right-4 w-8 h-8 bg-black/40 hover:bg-black/60 text-white rounded-full flex items-center justify-center transition cursor-pointer">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
                 <div class="absolute bottom-4 left-6 right-6 space-y-1.5">
                     <span
-                        class="inline-block bg-sage text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">Cộng đồng &amp; Di sản</span>
-                    <h3 id="commDetailTitle" class="text-xl sm:text-2xl font-extrabold text-white font-serif leading-snug"></h3>
+                        class="inline-block bg-sage text-white text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider">Cộng
+                        đồng &amp; Di sản</span>
+                    <h3 id="commDetailTitle"
+                        class="text-xl sm:text-2xl font-extrabold text-white font-serif leading-snug"></h3>
                     <p id="commDetailAuthor" class="text-xs text-amber-200 font-semibold flex items-center gap-1.5"></p>
                 </div>
             </div>
@@ -855,7 +988,8 @@
                 </div>
             </div>
 
-            <div class="p-4 bg-vintage-100 border-t border-vintage-200 flex items-center justify-between gap-3 flex-wrap">
+            <div
+                class="p-4 bg-vintage-100 border-t border-vintage-200 flex items-center justify-between gap-3 flex-wrap">
                 <a id="commDetailSourceBtn" href="#" target="_blank" rel="noopener noreferrer"
                     class="hidden inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow transition">
                     <i class="fa-solid fa-newspaper"></i>
@@ -868,9 +1002,98 @@
         </div>
     </div>
 
+    <!-- Floating Chat Button (FAB) -->
+    <button id="chatFab" onclick="openChatPanel()" type="button"
+        class="fixed bottom-6 right-6 z-40 w-14 h-14 bg-sage hover:bg-sage/85 text-white rounded-full shadow-2xl flex items-center justify-center transition active:scale-95 cursor-pointer border-2 border-white/40"
+        title="Hỏi cộng đồng về từ này?">
+        <i class="fa-solid fa-comments text-xl"></i>
+    </button>
+
+    <!-- Chat Community Drawer Panel (Full Screen on mobile, drawer on desktop) -->
+    <div id="chatPanel"
+        class="fixed inset-0 sm:left-auto sm:right-0 sm:w-[420px] z-50 hidden flex flex-col bg-vintage-50 sm:border-l sm:border-vintage-300 sm:shadow-2xl">
+        <!-- Chat Header -->
+        <div class="flex items-center gap-3 px-4 py-3 bg-white border-b border-vintage-300 shadow-sm flex-shrink-0">
+            <button type="button" onclick="closeChatPanel()"
+                class="w-9 h-9 flex items-center justify-center rounded-xl hover:bg-vintage-200 text-vintage-700 cursor-pointer transition">
+                <i class="fa-solid fa-arrow-left"></i>
+            </button>
+            <div class="flex-1 min-w-0">
+                <h3 class="text-sm font-bold font-serif text-vintage-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-comments text-sage"></i>
+                    <span>Chat cộng đồng</span>
+                </h3>
+                <p id="chatOnlineCount" class="text-[11px] text-sage font-semibold flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>1 người đang online</span>
+                </p>
+            </div>
+            <div id="chatUserAvatar"
+                class="w-8 h-8 rounded-full bg-terracotta flex items-center justify-center text-white text-xs font-bold overflow-hidden border border-vintage-300 flex-shrink-0">
+                ?
+            </div>
+        </div>
+
+        <!-- Pinned message bar -->
+        <div id="chatPinnedBar"
+            class="hidden flex items-start gap-2 px-4 py-2.5 bg-amber-50 border-b border-amber-200 text-xs text-amber-900 flex-shrink-0">
+            <i class="fa-solid fa-thumbtack text-amber-600 mt-0.5 flex-shrink-0"></i>
+            <span id="chatPinnedText" class="flex-1 leading-relaxed"></span>
+            <button id="chatEditPinnedBtn" type="button" onclick="openEditPinnedMessage()"
+                class="hidden text-[10px] font-bold text-amber-700 hover:text-amber-900 border border-amber-400 bg-amber-100/60 px-2 py-0.5 rounded-lg flex-shrink-0 cursor-pointer">Sửa</button>
+        </div>
+
+        <!-- Messages list container -->
+        <div id="chatMessages" class="flex-1 overflow-y-auto custom-scrollbar px-4 py-4 space-y-3">
+            <p class="text-xs text-vintage-600 text-center italic py-4">Đang tải tin nhắn cộng đồng...</p>
+        </div>
+
+        <!-- Input area -->
+        <div id="chatInputArea" class="flex-shrink-0 border-t border-vintage-300 bg-white">
+            <!-- Guest view (locked) -->
+            <div id="chatGuestPrompt" class="p-4 text-center space-y-2">
+                <p class="text-xs text-vintage-700">Đăng nhập để trò chuyện và thảo luận cùng cộng đồng!</p>
+                <button type="button" onclick="openLoginModal()"
+                    class="inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer transition shadow-sm">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"
+                        class="w-4 h-4 bg-white rounded-full p-0.5" alt="Google">
+                    <span>Đăng nhập để chat</span>
+                </button>
+            </div>
+
+            <!-- Logged in view (input + suggestion chips) -->
+            <div id="chatUserInput" class="hidden p-3 space-y-2">
+                <div class="flex gap-1.5 overflow-x-auto pb-1 whitespace-nowrap custom-scrollbar">
+                    <button type="button" onclick="setChatChip('💬 Góp ý sửa từ')"
+                        class="text-[11px] bg-vintage-100 hover:bg-vintage-200 text-vintage-800 px-2.5 py-1 rounded-full border border-vintage-300 cursor-pointer flex-shrink-0 transition">💬
+                        Góp ý sửa từ</button>
+                    <button type="button" onclick="setChatChip('❓ Hỏi nghĩa / cách đọc')"
+                        class="text-[11px] bg-vintage-100 hover:bg-vintage-200 text-vintage-800 px-2.5 py-1 rounded-full border border-vintage-300 cursor-pointer flex-shrink-0 transition">❓
+                        Hỏi nghĩa / cách đọc</button>
+                    <button type="button" onclick="setChatChip('🎵 Hỏi Ví Giặm / Ca dao')"
+                        class="text-[11px] bg-vintage-100 hover:bg-vintage-200 text-vintage-800 px-2.5 py-1 rounded-full border border-vintage-300 cursor-pointer flex-shrink-0 transition">🎵
+                        Hỏi Ví Giặm / Ca dao</button>
+                </div>
+                <div class="flex gap-2 items-center">
+                    <input type="text" id="chatInput" maxlength="500" placeholder="Nhập tin nhắn... (Enter để gửi)"
+                        onkeydown="if(event.key==='Enter'&amp;&amp;!event.shiftKey){event.preventDefault();sendChatMessage();}"
+                        class="flex-1 bg-vintage-100 border border-vintage-300 rounded-xl px-3.5 py-2.5 text-xs focus:ring-2 focus:ring-sage focus:outline-none text-vintage-900">
+                    <button type="button" onclick="sendChatMessage()"
+                        class="bg-sage hover:bg-sage/80 text-white text-xs font-bold w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 cursor-pointer transition shadow-sm">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="flex items-center justify-between text-[10px] text-vintage-600 px-1">
+                    <span>Nhấn Enter để gửi tin nhắn</span>
+                    <span id="chatCharCount">0 / 500</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast"
-        class="fixed bottom-6 right-6 z-50 transform transition-all duration-300 bg-vintage-900 text-vintage-50 px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-medium border border-vintage-700 pointer-events-none translate-y-24 opacity-0">
+        class="fixed bottom-24 right-6 z-50 transform transition-all duration-300 bg-vintage-900 text-vintage-50 px-4 py-3 rounded-2xl shadow-xl flex items-center space-x-2 text-xs font-medium border border-vintage-700 pointer-events-none translate-y-24 opacity-0">
         <i class="fa-solid fa-circle-check text-amber-400 text-base"></i>
         <span id="toastMsg">Đã duyệt bài viết!</span>
     </div>
