@@ -13,7 +13,7 @@
         rel="stylesheet">
     <!-- FontAwesome Icons (giữ để hỗ trợ module mini-games) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261201j">
+    <link rel="stylesheet" href="css/style.css?v=20261201k">
     <script>
         tailwind.config = {
             theme: {
@@ -866,8 +866,9 @@
                 </div>
                 <div>
                     <label class="ed-kicker ed-kicker-ink mb-1">Từ địa phương Hà Tĩnh *</label>
-                    <input type="text" id="contribWord" required placeholder="VD: Rứa, tê, mần, đọi..."
-                        class="ed-input">
+                    <input type="text" id="contribWord" required oninput="updateContribDuplicateWarning()"
+                        placeholder="VD: Rứa, tê, mần, đọi..." class="ed-input">
+                    <div id="contribWordDuplicateAlert" class="hidden ed-dup-alert" role="status" aria-live="polite"></div>
                 </div>
                 <div>
                     <label class="ed-kicker ed-kicker-ink mb-1">Nghĩa tiếng phổ thông *</label>
@@ -1202,7 +1203,7 @@
     </div>
 
     <!-- Application Script -->
-    <script type="module" src="js/app.js?v=20261201f"></script>
+    <script type="module" src="js/app.js?v=20261201k"></script>
     <script type="module" src="js/effects.js?v=20261201j"></script>
 </body>
 

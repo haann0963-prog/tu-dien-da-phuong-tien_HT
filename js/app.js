@@ -205,13 +205,60 @@ function resolveEditorialImg(url, fallback) {
     return safe;
 }
 
-// --- CHUẨN HÓA CHỮ CÁI & PHÂN TRANG DÙNG CHUNG ---
+// --- CHUẨN HÓA CHỮ CÁI, ĐỐI CHIẾU TRÙNG & PHÂN TRANG DÙNG CHUNG ---
 function normalizeFirstChar(word) {
     if (!word) return '';
     const first = String(word).trim().normalize('NFC').charAt(0);
     if (!first) return '';
     if (first === 'đ' || first === 'Đ') return 'Đ';
     return first.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+}
+
+function normalizeWordExact(text) {
+    return String(text || '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .normalize('NFC')
+        .toLowerCase();
+}
+
+function normalizeWordFolded(text) {
+    return normalizeWordExact(text)
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd');
+}
+
+function findDuplicateWords(rawWord, { excludeId = null, includePending = true } = {}) {
+    const exactKey = normalizeWordExact(rawWord);
+    const foldedKey = normalizeWordFolded(rawWord);
+    const result = {
+        exactApproved: [],
+        foldedApproved: [],
+        exactPending: [],
+        foldedPending: []
+    };
+
+    if (!exactKey) return result;
+
+    const classify = (list, exactBucket, foldedBucket) => {
+        for (const item of list) {
+            if (!item || !item.word) continue;
+            if (excludeId !== null && item.id === excludeId) continue;
+            const itemExact = normalizeWordExact(item.word);
+            if (itemExact === exactKey) {
+                exactBucket.push(item);
+            } else if (foldedKey && normalizeWordFolded(item.word) === foldedKey) {
+                foldedBucket.push(item);
+            }
+        }
+    };
+
+    classify(state.approvedWords, result.exactApproved, result.foldedApproved);
+    if (includePending) {
+        classify(state.pendingWords, result.exactPending, result.foldedPending);
+    }
+    return result;
 }
 
 function paginateItems(items, currentPage, pageSize) {
@@ -1216,10 +1263,60 @@ window.closeCommunityDetail = function () {
 };
 
 // --- ĐÓNG GÓP NỘI DUNG MỚI (GỬI CHỜ DUYỆT) ---
-window.openAddModal = () => document.getElementById('contributeModal')?.classList.remove('hidden');
+window.updateContribDuplicateWarning = function () {
+    const input = document.getElementById('contribWord');
+    const alertBox = document.getElementById('contribWordDuplicateAlert');
+    if (!input || !alertBox) return;
+
+    const raw = input.value.trim();
+    if (!raw) {
+        alertBox.innerHTML = '';
+        alertBox.classList.add('hidden');
+        return;
+    }
+
+    const matches = findDuplicateWords(raw, { includePending: true });
+    const exactApp = matches.exactApproved[0];
+    const foldedApp = matches.foldedApproved[0];
+    const exactPend = matches.exactPending[0];
+    const foldedPend = matches.foldedPending[0];
+
+    let message = '';
+    if (exactApp) {
+        message = `Từ <strong>"${escapeHtml(exactApp.word)}"</strong> đã có trong từ điển (${escapeHtml(exactApp.meaning)}). Bạn vẫn có thể gửi nếu muốn bổ sung ngữ cảnh hoặc địa phương khác.`;
+    } else if (foldedApp) {
+        message = `Có từ gần giống trong từ điển: <strong>"${escapeHtml(foldedApp.word)}"</strong> — ${escapeHtml(foldedApp.meaning)}. Hãy kiểm tra lại hoặc gửi nếu đây là từ khác.`;
+    } else if (exactPend) {
+        message = `Từ <strong>"${escapeHtml(exactPend.word)}"</strong> hiện đang có trong danh sách chờ duyệt. Bạn vẫn có thể gửi nếu bổ sung thêm thông tin.`;
+    } else if (foldedPend) {
+        message = `Có từ gần giống đang chờ duyệt: <strong>"${escapeHtml(foldedPend.word)}"</strong>. Bạn vẫn có thể gửi nếu đây là cách viết hoặc ngữ cảnh khác.`;
+    }
+
+    if (!message) {
+        alertBox.innerHTML = '';
+        alertBox.classList.add('hidden');
+        return;
+    }
+
+    alertBox.innerHTML = `
+        <svg class="ed-icon ed-icon-sm text-terracotta flex-shrink-0 mt-0.5" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+            <line x1="12" y1="9" x2="12" y2="13" />
+            <line x1="12" y1="17" x2="12.01" y2="17" />
+        </svg>
+        <span>${message}</span>
+    `;
+    alertBox.classList.remove('hidden');
+};
+
+window.openAddModal = () => {
+    document.getElementById('contributeModal')?.classList.remove('hidden');
+    updateContribDuplicateWarning();
+};
 window.closeAddModal = () => {
     document.getElementById('contributeModal')?.classList.add('hidden');
     document.getElementById('singleWordForm')?.reset();
+    updateContribDuplicateWarning();
 };
 
 window.submitNewWord = async function (event) {
@@ -1474,19 +1571,49 @@ function renderAdminPanel() {
 
     if (pendingContainer) {
         const pendingHtml = [
-            ...state.pendingWords.map(w => `
-                <div class="ed-pending-row">
+            ...state.pendingWords.map(w => {
+                const dup = findDuplicateWords(w.word, { excludeId: w.id, includePending: true });
+                const dupMatch = dup.exactApproved[0] || dup.foldedApproved[0];
+                const pendingPeer = dup.exactPending[0] || dup.foldedPending[0];
+                const isExactApproved = dup.exactApproved.length > 0;
+                const warnParts = [];
+
+                if (dupMatch) {
+                    warnParts.push(
+                        `${isExactApproved ? 'Trùng từ đã duyệt' : 'Gần giống từ đã duyệt'}: <strong>"${escapeHtml(dupMatch.word)}"</strong> — ${escapeHtml(dupMatch.meaning)}`
+                    );
+                } else if (pendingPeer) {
+                    warnParts.push(
+                        `Có bản chờ duyệt khác: <strong>"${escapeHtml(pendingPeer.word)}"</strong> — ${escapeHtml(pendingPeer.meaning)}`
+                    );
+                }
+
+                const warnHtml = warnParts.length > 0 ? `
+                    <div class="ed-dup-inline-warn">
+                        <svg class="ed-icon ed-icon-sm text-terracotta flex-shrink-0 mt-0.5" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                            <line x1="12" y1="9" x2="12" y2="13" />
+                            <line x1="12" y1="17" x2="12.01" y2="17" />
+                        </svg>
+                        <span>${warnParts.join(' · ')}</span>
+                    </div>
+                ` : '';
+
+                return `
+                <div class="ed-pending-row${warnParts.length > 0 ? ' is-duplicate' : ''}">
                     <div class="space-y-1">
                         <span class="ed-kicker">Từ vựng mới</span>
                         <p class="font-bold text-base text-vintage-900 font-serif">${escapeHtml(w.word)} — <span class="font-sans font-normal text-sm">${escapeHtml(w.meaning)}</span></p>
                         ${w.context ? `<p class="text-sm text-vintage-700 italic">"${escapeHtml(w.context)}"</p>` : ''}
+                        ${warnHtml}
                     </div>
                     <div class="flex items-center gap-2 self-end sm:self-center flex-shrink-0">
                         <button type="button" onclick="approveItem('words', ${w.id})" class="ed-btn ed-btn-sage ed-btn-compact">Duyệt</button>
                         <button type="button" onclick="rejectItem('words', ${w.id})" class="ed-btn ed-btn-danger ed-btn-compact">Từ chối</button>
                     </div>
                 </div>
-            `),
+            `;
+            }),
             ...state.pendingVideos.map(v => `
                 <div class="ed-pending-row">
                     <div class="space-y-1 min-w-0">
@@ -1544,6 +1671,19 @@ window.scrollToAdminPanel = function () {
 
 window.approveItem = async function (table, id) {
     if (!state.isAdmin) return;
+    if (table === 'words') {
+        const pendingWord = state.pendingWords.find(w => w.id === id);
+        if (pendingWord) {
+            const dup = findDuplicateWords(pendingWord.word, { excludeId: id, includePending: false });
+            const existing = dup.exactApproved[0] || dup.foldedApproved[0];
+            if (existing) {
+                const confirmed = confirm(
+                    `Cảnh báo từ trùng: "${pendingWord.word}" đã có trong từ điển ("${existing.word}" — ${existing.meaning}). Bạn vẫn muốn duyệt thêm bản ghi này?`
+                );
+                if (!confirmed) return;
+            }
+        }
+    }
     try {
         const { error } = await supabase.from(table).update({ status: 'approved' }).eq('id', id);
         if (error) throw error;

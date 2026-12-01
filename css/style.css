@@ -1532,6 +1532,49 @@ h1, h2, h3, h4, .font-serif {
     font-size: 14px;
 }
 
+.ed-pending-row.is-duplicate {
+    background-color: rgba(243, 234, 211, 0.42);
+    border-color: rgba(158, 71, 51, 0.45);
+    border-left: 4px solid var(--ed-accent-terracotta);
+}
+
+.ed-dup-alert {
+    margin-top: 0.45rem;
+    padding: 0.6rem 0.75rem;
+    background-color: var(--ed-accent-amber-soft);
+    border: 1px solid rgba(158, 71, 51, 0.35);
+    border-left: 3px solid var(--ed-accent-terracotta);
+    border-radius: var(--ed-radius-sm);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--ed-ink-primary);
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+}
+
+.ed-dup-alert strong {
+    color: var(--ed-accent-terracotta-dark);
+}
+
+.ed-dup-inline-warn {
+    margin-top: 0.35rem;
+    padding: 0.35rem 0.6rem;
+    background-color: var(--ed-accent-amber-soft);
+    border-left: 2.5px solid var(--ed-accent-terracotta);
+    border-radius: var(--ed-radius-sm);
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--ed-ink-primary);
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+.ed-dup-inline-warn strong {
+    color: var(--ed-accent-terracotta-dark);
+}
+
 @media (min-width: 640px) {
     .ed-pending-row {
         flex-direction: row;
