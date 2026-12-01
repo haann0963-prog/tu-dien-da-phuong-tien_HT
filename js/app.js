@@ -1228,10 +1228,15 @@ window.submitNewWord = async function (event) {
     const meaning = document.getElementById('contribMeaning').value.trim();
     const context = document.getElementById('contribContext').value.trim();
     const poetry = document.getElementById('contribPoetry').value.trim();
+    const contributorNote = document.getElementById('contribContributorNote')?.value.trim() || '';
     const imageUrlInput = document.getElementById('contribImage').value.trim();
     const imageFile = document.getElementById('contribImageFile').files[0];
 
     if (!word || !meaning) return;
+
+    const finalContext = contributorNote
+        ? (context ? `${context}\n[Người đóng góp: ${contributorNote}]` : `[Người đóng góp: ${contributorNote}]`)
+        : (context || null);
 
     const submitBtn = event.target.querySelector('button[type="submit"]');
     try {
@@ -1246,7 +1251,7 @@ window.submitNewWord = async function (event) {
         const { error } = await supabase.from('words').insert([{
             word,
             meaning,
-            context: context || null,
+            context: finalContext,
             poetry: poetry || null,
             image_url: finalImageUrl,
             status: 'pending',

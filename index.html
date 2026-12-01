@@ -63,7 +63,8 @@
                 </div>
                 <div class="min-w-0">
                     <div class="flex items-center gap-2">
-                        <h1 class="ed-brand-title text-base sm:text-xl truncate">Từ điển số phương ngữ <span class="ed-brand-accent">Hà&nbsp;Tĩnh</span></h1>
+                        <h1 class="ed-brand-title text-base sm:text-xl truncate">Từ điển số phương ngữ <span
+                                class="ed-brand-accent">Hà&nbsp;Tĩnh</span></h1>
                         <span id="cloudStatusDot" class="ed-cloud-status hidden flex-shrink-0"
                             title="Trạng thái đồng bộ dữ liệu">
                             <span class="w-1.5 h-1.5 rounded-full bg-amber-600"></span>
@@ -277,11 +278,12 @@
                         class="ed-filter-tab active">Tất cả</button>
                     <button type="button" onclick="switchVideoTab('communication')" id="tabVidComm"
                         class="ed-filter-tab">Giao tiếp thường ngày</button>
-                    <button type="button" onclick="switchVideoTab('folksong')" id="tabVidSong"
-                        class="ed-filter-tab">Dân ca Ví Giặm</button>
+                    <button type="button" onclick="switchVideoTab('folksong')" id="tabVidSong" class="ed-filter-tab">Dân
+                        ca Ví Giặm</button>
                 </div>
 
-                <button type="button" onclick="openVideoModal()" class="ed-btn ed-btn-primary ed-ink-sweep flex-shrink-0">
+                <button type="button" onclick="openVideoModal()"
+                    class="ed-btn ed-btn-primary ed-ink-sweep flex-shrink-0">
                     <svg class="ed-icon" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                         <polyline points="17 8 12 3 7 8" />
@@ -384,7 +386,8 @@
                     <h3 class="text-2xl sm:text-3xl font-bold font-serif text-vintage-900 mt-1">
                         Từ Điển Phương Ngữ &amp; Ca Dao Tục Ngữ
                     </h3>
-                    <p class="ed-section-desc">Lưu giữ hệ thống phương ngữ đặc trưng, ngữ cảnh sinh hoạt và vần điệu Hà Tĩnh</p>
+                    <p class="ed-section-desc">Lưu giữ hệ thống phương ngữ đặc trưng, ngữ cảnh sinh hoạt và vần điệu Hà
+                        Tĩnh</p>
                 </div>
                 <div class="flex items-center gap-4 flex-wrap">
                     <span id="adminImageEditNotice" class="hidden ed-kicker text-terracotta">
@@ -874,6 +877,11 @@
                     <textarea id="contribPoetry" rows="2" placeholder="VD: Chưa nghe ví giặm chưa về..."
                         class="ed-textarea"></textarea>
                 </div>
+                <div>
+                    <label for="contribContributorNote" class="ed-kicker ed-kicker-ink mb-1">Ghi chú người đóng góp</label>
+                    <input type="text" id="contribContributorNote" maxlength="160" placeholder="Tên - Địa Phương..."
+                        class="ed-input">
+                </div>
 
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" onclick="closeAddModal()" class="ed-btn ed-btn-secondary">Hủy</button>
@@ -1182,7 +1190,7 @@
     </div>
 
     <!-- Application Script -->
-    <script type="module" src="js/app.js?v=20261201c"></script>
+    <script type="module" src="js/app.js?v=20261201f"></script>
     <script type="module" src="js/effects.js?v=20261201e"></script>
 </body>
 
