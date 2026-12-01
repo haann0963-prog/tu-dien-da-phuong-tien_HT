@@ -1310,20 +1310,33 @@ h1, h2, h3, h4, .font-serif {
     min-height: 44px;
 }
 
-/* ===== ABOUT VISEF (NỀN ẢNH NÚI HỒNG - SÔNG LAM MỜ DỊU CHUẨN EDITORIAL) ===== */
+/* ===== ABOUT VISEF (FULL-BLEED NỀN ẢNH NÚI HỒNG - SÔNG LAM ĐẾN SÁT FOOTER) ===== */
+.ed-main:has(#panel-about:not(.hidden)),
+.ed-main.is-about-active {
+    max-width: 100%;
+    padding: 0;
+    gap: 0;
+}
+
+.ed-main:has(#panel-about:not(.hidden)) > #adminNoticeBar,
+.ed-main.is-about-active > #adminNoticeBar {
+    width: calc(100% - 2rem);
+    max-width: 70rem;
+    margin: 1.5rem auto 0;
+}
+
 .ed-visev-section {
     position: relative;
     isolation: isolate;
     overflow: hidden;
-    border: 1px solid var(--ed-border-hairline);
-    border-radius: var(--ed-radius-md);
-    padding: 2.25rem 1.25rem 3rem;
-}
-
-@media (min-width: 640px) {
-    .ed-visev-section {
-        padding: 2.5rem 2rem 3.5rem;
-    }
+    width: 100%;
+    flex: 1 0 auto;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
 }
 
 .ed-visev-section::before {
@@ -1336,15 +1349,37 @@ h1, h2, h3, h4, .font-serif {
     background-image:
         linear-gradient(
             180deg,
-            rgba(246, 241, 231, 0.90) 0%,
+            rgba(246, 241, 231, 0.88) 0%,
             rgba(246, 241, 231, 0.72) 48%,
-            rgba(246, 241, 231, 0.92) 100%
+            rgba(246, 241, 231, 0.90) 100%
         ),
         var(--ed-hero-bg);
     background-size: cover, cover;
     background-position: center, center 52%;
     background-repeat: no-repeat, no-repeat;
     filter: sepia(18%) saturate(0.85) contrast(0.95);
+}
+
+.ed-visev-inner {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 2.75rem 1rem 3.75rem;
+    box-sizing: border-box;
+}
+
+@media (min-width: 640px) {
+    .ed-visev-inner {
+        padding: 3rem 1.5rem 4rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .ed-visev-inner {
+        padding: 3.25rem 2rem 4.25rem;
+    }
 }
 
 .ed-visev-header,
@@ -1919,7 +1954,7 @@ h1, h2, h3, h4, .font-serif {
     }
 }
 
-#panel-about:not(.hidden) > .ed-visev-header {
+#panel-about:not(.hidden) .ed-visev-header {
     animation: edVisevEnter 0.28s var(--ed-ease) 0ms backwards;
 }
 
@@ -1931,7 +1966,7 @@ h1, h2, h3, h4, .font-serif {
     animation: edVisevEnter 0.28s var(--ed-ease) 120ms backwards;
 }
 
-#panel-about:not(.hidden) > .ed-visev-colophon {
+#panel-about:not(.hidden) .ed-visev-colophon {
     animation: edVisevEnter 0.28s var(--ed-ease) 170ms backwards;
 }
 
@@ -1973,9 +2008,9 @@ h1, h2, h3, h4, .font-serif {
     .ed-section:not(.hidden) > #wordGrid,
     .ed-section:not(.hidden) > #videoGrid,
     .ed-section:not(.hidden) > #communityFeedGrid,
-    #panel-about:not(.hidden) > .ed-visev-header,
+    #panel-about:not(.hidden) .ed-visev-header,
     #panel-about:not(.hidden) .ed-visev-box,
-    #panel-about:not(.hidden) > .ed-visev-colophon,
+    #panel-about:not(.hidden) .ed-visev-colophon,
     .ed-games-panel:not(.hidden),
     .ed-games-panel:not(.hidden) > #gameActiveBox,
     #heroSection:not(.hidden),

@@ -319,6 +319,23 @@ function initNavTabGlide() {
 }
 
 // --------------------------------------------------------------------------
+// 6. ĐỒNG BỘ LỚP FULL-BLEED CHO TAB ĐỀ TÀI VISEF (#panel-about)
+// --------------------------------------------------------------------------
+function initAboutFullBleedSync() {
+    const mainEl = document.querySelector('main.ed-main');
+    const aboutPanel = document.getElementById('panel-about');
+    if (!mainEl || !aboutPanel) return;
+
+    const sync = () => {
+        mainEl.classList.toggle('is-about-active', !aboutPanel.classList.contains('hidden'));
+    };
+
+    const observer = new MutationObserver(sync);
+    observer.observe(aboutPanel, { attributes: true, attributeFilter: ['class'] });
+    sync();
+}
+
+// --------------------------------------------------------------------------
 // KHỞI TẠO TOÀN BỘ HIỆU ỨNG ĐỢT 2
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
@@ -327,6 +344,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initMagneticFab();
     initScrollReveal();
     initNavTabGlide();
+    initAboutFullBleedSync();
 });
 
 // Dấu tem mực: nhấn thẻ từ -> scale(0.97) -> 1 (không chạm logic mở chi tiết)
