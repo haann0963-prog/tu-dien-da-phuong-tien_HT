@@ -1310,13 +1310,111 @@ h1, h2, h3, h4, .font-serif {
     min-height: 44px;
 }
 
-/* ===== ABOUT VISEF ===== */
+/* ===== ABOUT VISEF (SỐNG NÚI HỒNG LĨNH & NHỊP KỶ YẾU) ===== */
+.ed-visev-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.ed-visev-ridge-bg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+.ed-visev-ridge-bg svg {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 220px;
+    animation: edRidgeFloat 16s ease-in-out infinite;
+    will-change: transform;
+}
+
+.ed-visev-ridge-bg .ed-ridge-ink {
+    fill: none;
+    stroke: var(--ed-ink-primary);
+    stroke-width: 1.2;
+    opacity: 0.065;
+}
+
+.ed-visev-ridge-bg .ed-ridge-terracotta {
+    fill: none;
+    stroke: var(--ed-accent-terracotta);
+    stroke-width: 1.15;
+    opacity: 0.085;
+}
+
+.ed-visev-ridge-bg .ed-ridge-ink-soft {
+    fill: none;
+    stroke: var(--ed-ink-primary);
+    stroke-width: 1;
+    opacity: 0.05;
+}
+
+@keyframes edRidgeFloat {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+.ed-visev-header,
+.ed-visev-grid {
+    position: relative;
+    z-index: 1;
+}
+
+.ed-visev-header {
+    position: relative;
+}
+
+.ed-visev-header::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -1px;
+    width: 56px;
+    height: 2px;
+    transform: translateX(-50%);
+    background-color: rgba(158, 71, 51, 0.72);
+    pointer-events: none;
+}
+
 .ed-visev-box {
+    position: relative;
     background-color: var(--ed-bg-card);
     border: 1px solid var(--ed-border-hairline);
     border-top: 3px solid var(--ed-accent-terracotta);
     border-radius: var(--ed-radius-md);
     padding: 1.5rem;
+    transition: transform 0.26s var(--ed-ease);
+    will-change: transform;
+}
+
+@media (hover: hover) {
+    .ed-visev-box:hover {
+        transform: translateY(-3px);
+        border-color: rgba(158, 71, 51, 0.55);
+        border-top-color: var(--ed-accent-terracotta);
+    }
+
+    .ed-visev-box:hover h4 {
+        color: var(--ed-accent-terracotta-dark);
+    }
+}
+
+.ed-visev-box:active {
+    transform: scale(0.97);
+    transition-duration: 100ms;
 }
 
 /* ===== ADMIN PANEL & SUB-TABS ===== */
@@ -1789,6 +1887,29 @@ h1, h2, h3, h4, .font-serif {
     animation: edFolioSettle 0.24s var(--ed-ease) 80ms both;
 }
 
+@keyframes edVisevEnter {
+    0% {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+#panel-about:not(.hidden) > .ed-visev-header {
+    animation: edVisevEnter 0.28s var(--ed-ease) 0ms backwards;
+}
+
+#panel-about:not(.hidden) .ed-visev-box:nth-child(1) {
+    animation: edVisevEnter 0.28s var(--ed-ease) 60ms backwards;
+}
+
+#panel-about:not(.hidden) .ed-visev-box:nth-child(2) {
+    animation: edVisevEnter 0.28s var(--ed-ease) 120ms backwards;
+}
+
 .ed-modal-backdrop:not(.hidden) {
     animation: edBackdropEnter 0.2s var(--ed-ease) both;
 }
@@ -1827,6 +1948,9 @@ h1, h2, h3, h4, .font-serif {
     .ed-section:not(.hidden) > #wordGrid,
     .ed-section:not(.hidden) > #videoGrid,
     .ed-section:not(.hidden) > #communityFeedGrid,
+    #panel-about:not(.hidden) > .ed-visev-header,
+    #panel-about:not(.hidden) .ed-visev-box,
+    .ed-visev-ridge-bg svg,
     .ed-games-panel:not(.hidden),
     .ed-games-panel:not(.hidden) > #gameActiveBox,
     #heroSection:not(.hidden),

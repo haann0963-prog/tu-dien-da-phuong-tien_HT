@@ -13,7 +13,7 @@
         rel="stylesheet">
     <!-- FontAwesome Icons (giữ để hỗ trợ module mini-games) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261201e">
+    <link rel="stylesheet" href="css/style.css?v=20261201g">
     <script>
         tailwind.config = {
             theme: {
@@ -499,8 +499,21 @@
         </section>
 
         <!-- TAB 5: VISEF Research Project Overview -->
-        <section id="panel-about" class="hidden ed-section scroll-mt-36 space-y-8">
-            <div class="max-w-3xl mx-auto text-center space-y-3 pb-6 border-b border-vintage-300">
+        <section id="panel-about" class="hidden ed-section ed-visev-section scroll-mt-36 space-y-8">
+            <div class="ed-visev-ridge-bg" aria-hidden="true">
+                <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
+                    <!-- Sống núi Hồng Lĩnh (đường mực trầm) -->
+                    <path class="ed-ridge-ink"
+                        d="M0 285 Q 95 252, 180 264 T 365 218 Q 445 186, 520 214 T 710 162 Q 795 130, 880 176 T 1065 212 Q 1135 224, 1200 198" />
+                    <!-- Đường địa hình đất nung Hà Tĩnh -->
+                    <path class="ed-ridge-terracotta"
+                        d="M0 302 Q 130 274, 240 284 T 460 242 Q 550 214, 645 238 T 860 192 Q 955 170, 1055 222 T 1200 236" />
+                    <path class="ed-ridge-ink-soft"
+                        d="M0 314 Q 175 292, 320 298 T 620 266 T 940 246 T 1200 268" />
+                </svg>
+            </div>
+
+            <div class="ed-visev-header max-w-3xl mx-auto text-center space-y-3 pb-6 border-b border-vintage-300">
                 <span class="ed-kicker ed-kicker-sage justify-center">
                     Đề tài Nghiên cứu Khoa học Kỹ thuật (VISEF)
                 </span>
@@ -512,7 +525,7 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-7">
+            <div class="ed-visev-grid grid grid-cols-1 md:grid-cols-2 gap-7">
                 <div class="ed-visev-box space-y-3">
                     <h4 class="font-serif font-bold text-lg text-terracotta flex items-center gap-2">
                         <svg class="ed-icon" viewBox="0 0 24 24" aria-hidden="true">
