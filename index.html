@@ -13,7 +13,7 @@
         rel="stylesheet">
     <!-- FontAwesome Icons (giữ để hỗ trợ module mini-games) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261201g">
+    <link rel="stylesheet" href="css/style.css?v=20261201h">
     <script>
         tailwind.config = {
             theme: {
@@ -501,15 +501,26 @@
         <!-- TAB 5: VISEF Research Project Overview -->
         <section id="panel-about" class="hidden ed-section ed-visev-section scroll-mt-36 space-y-8">
             <div class="ed-visev-ridge-bg" aria-hidden="true">
-                <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMax slice">
-                    <!-- Sống núi Hồng Lĩnh (đường mực trầm) -->
-                    <path class="ed-ridge-ink"
-                        d="M0 285 Q 95 252, 180 264 T 365 218 Q 445 186, 520 214 T 710 162 Q 795 130, 880 176 T 1065 212 Q 1135 224, 1200 198" />
-                    <!-- Đường địa hình đất nung Hà Tĩnh -->
-                    <path class="ed-ridge-terracotta"
-                        d="M0 302 Q 130 274, 240 284 T 460 242 Q 550 214, 645 238 T 860 192 Q 955 170, 1055 222 T 1200 236" />
-                    <path class="ed-ridge-ink-soft"
-                        d="M0 314 Q 175 292, 320 298 T 620 266 T 940 246 T 1200 268" />
+                <svg viewBox="0 0 1200 360" preserveAspectRatio="xMidYMax slice">
+                    <!-- Lớp núi xa: dãy Hồng Lĩnh nhiều đỉnh nhấp nhô -->
+                    <path class="ed-ridge-far-fill"
+                        d="M0 360 L0 264 L78 232 L145 248 L228 192 L296 220 L388 156 L462 198 L552 134 L628 182 L718 118 L792 164 L884 128 L964 186 L1046 154 L1128 202 L1200 174 L1200 360 Z" />
+                    <path class="ed-ridge-far-line"
+                        d="M0 264 L78 232 L145 248 L228 192 L296 220 L388 156 L462 198 L552 134 L628 182 L718 118 L792 164 L884 128 L964 186 L1046 154 L1128 202 L1200 174" />
+
+                    <!-- Lớp núi giữa: sống núi đất nung Hà Tĩnh -->
+                    <path class="ed-ridge-mid-fill"
+                        d="M0 360 L0 296 Q 68 274, 134 282 T 286 244 Q 354 216, 422 248 T 582 204 Q 656 178, 728 214 T 896 196 Q 974 176, 1054 226 T 1200 242 L1200 360 Z" />
+                    <path class="ed-ridge-mid-line"
+                        d="M0 296 Q 68 274, 134 282 T 286 244 Q 354 216, 422 248 T 582 204 Q 656 178, 728 214 T 896 196 Q 974 176, 1054 226 T 1200 242" />
+
+                    <!-- Các đường bình độ địa hình chạy ngang chân núi -->
+                    <path class="ed-contour-primary"
+                        d="M0 318 Q 140 294, 280 308 T 560 282 T 860 274 T 1200 296" />
+                    <path class="ed-contour-dashed"
+                        d="M0 334 Q 160 312, 320 326 T 640 302 T 960 296 T 1200 316" />
+                    <path class="ed-contour-soft"
+                        d="M0 348 Q 200 332, 400 342 T 800 326 T 1200 338" />
                 </svg>
             </div>
 
@@ -555,6 +566,16 @@
                         văn hóa quê hương một cách sinh động, hiện đại.
                     </p>
                 </div>
+            </div>
+
+            <div class="ed-visev-colophon">
+                <span class="ed-visev-colophon-label">
+                    <span class="ed-visev-colophon-mark" aria-hidden="true"></span>
+                    <span>Kỷ yếu nghiên cứu khoa học · Hà Tĩnh</span>
+                </span>
+                <span class="ed-visev-colophon-landmarks">
+                    Dãy Hồng Lĩnh · Sông Lam · Hồ Kẻ Gỗ · Kho ngữ liệu phương ngữ
+                </span>
             </div>
         </section>
 

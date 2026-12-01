@@ -1315,6 +1315,7 @@ h1, h2, h3, h4, .font-serif {
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    padding-bottom: 4.5rem;
 }
 
 .ed-visev-ridge-bg {
@@ -1331,31 +1332,56 @@ h1, h2, h3, h4, .font-serif {
     right: 0;
     bottom: 0;
     width: 100%;
-    height: 100%;
-    min-height: 220px;
+    height: 76%;
+    min-height: 250px;
     animation: edRidgeFloat 16s ease-in-out infinite;
     will-change: transform;
 }
 
-.ed-visev-ridge-bg .ed-ridge-ink {
-    fill: none;
-    stroke: var(--ed-ink-primary);
-    stroke-width: 1.2;
+.ed-visev-ridge-bg .ed-ridge-far-fill {
+    fill: var(--ed-ink-secondary);
     opacity: 0.065;
 }
 
-.ed-visev-ridge-bg .ed-ridge-terracotta {
+.ed-visev-ridge-bg .ed-ridge-far-line {
     fill: none;
-    stroke: var(--ed-accent-terracotta);
-    stroke-width: 1.15;
-    opacity: 0.085;
+    stroke: var(--ed-ink-secondary);
+    stroke-width: 1.3;
+    opacity: 0.13;
 }
 
-.ed-visev-ridge-bg .ed-ridge-ink-soft {
+.ed-visev-ridge-bg .ed-ridge-mid-fill {
+    fill: var(--ed-accent-terracotta);
+    opacity: 0.06;
+}
+
+.ed-visev-ridge-bg .ed-ridge-mid-line {
     fill: none;
-    stroke: var(--ed-ink-primary);
+    stroke: var(--ed-accent-terracotta);
+    stroke-width: 1.5;
+    opacity: 0.16;
+}
+
+.ed-visev-ridge-bg .ed-contour-primary {
+    fill: none;
+    stroke: var(--ed-ink-secondary);
+    stroke-width: 1.15;
+    opacity: 0.11;
+}
+
+.ed-visev-ridge-bg .ed-contour-dashed {
+    fill: none;
+    stroke: var(--ed-accent-terracotta);
+    stroke-width: 1.1;
+    stroke-dasharray: 5 6;
+    opacity: 0.13;
+}
+
+.ed-visev-ridge-bg .ed-contour-soft {
+    fill: none;
+    stroke: var(--ed-ink-secondary);
     stroke-width: 1;
-    opacity: 0.05;
+    opacity: 0.08;
 }
 
 @keyframes edRidgeFloat {
@@ -1368,9 +1394,50 @@ h1, h2, h3, h4, .font-serif {
 }
 
 .ed-visev-header,
-.ed-visev-grid {
+.ed-visev-grid,
+.ed-visev-colophon {
     position: relative;
     z-index: 1;
+}
+
+.ed-visev-colophon {
+    width: 100%;
+    padding: 0.85rem 1.15rem;
+    background-color: rgba(250, 247, 240, 0.86);
+    border-top: 1px solid var(--ed-border-hairline);
+    border-bottom: 1px solid var(--ed-border-hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    box-sizing: border-box;
+}
+
+.ed-visev-colophon-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--ed-font-sans);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--ed-accent-terracotta);
+}
+
+.ed-visev-colophon-mark {
+    display: inline-block;
+    width: 18px;
+    height: 1.5px;
+    background-color: var(--ed-accent-terracotta);
+}
+
+.ed-visev-colophon-landmarks {
+    font-family: var(--ed-font-serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--ed-ink-secondary);
 }
 
 .ed-visev-header {
@@ -1898,6 +1965,10 @@ h1, h2, h3, h4, .font-serif {
     }
 }
 
+#panel-about:not(.hidden) > .ed-visev-ridge-bg {
+    animation: edVisevEnter 0.36s var(--ed-ease) 0ms backwards;
+}
+
 #panel-about:not(.hidden) > .ed-visev-header {
     animation: edVisevEnter 0.28s var(--ed-ease) 0ms backwards;
 }
@@ -1908,6 +1979,10 @@ h1, h2, h3, h4, .font-serif {
 
 #panel-about:not(.hidden) .ed-visev-box:nth-child(2) {
     animation: edVisevEnter 0.28s var(--ed-ease) 120ms backwards;
+}
+
+#panel-about:not(.hidden) > .ed-visev-colophon {
+    animation: edVisevEnter 0.28s var(--ed-ease) 170ms backwards;
 }
 
 .ed-modal-backdrop:not(.hidden) {
@@ -1948,8 +2023,10 @@ h1, h2, h3, h4, .font-serif {
     .ed-section:not(.hidden) > #wordGrid,
     .ed-section:not(.hidden) > #videoGrid,
     .ed-section:not(.hidden) > #communityFeedGrid,
+    #panel-about:not(.hidden) > .ed-visev-ridge-bg,
     #panel-about:not(.hidden) > .ed-visev-header,
     #panel-about:not(.hidden) .ed-visev-box,
+    #panel-about:not(.hidden) > .ed-visev-colophon,
     .ed-visev-ridge-bg svg,
     .ed-games-panel:not(.hidden),
     .ed-games-panel:not(.hidden) > #gameActiveBox,
