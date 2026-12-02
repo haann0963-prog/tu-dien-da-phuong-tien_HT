@@ -13,7 +13,7 @@
         rel="stylesheet">
     <!-- FontAwesome Icons (giữ để hỗ trợ module mini-games) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261202c">
+    <link rel="stylesheet" href="css/style.css?v=20261202d">
     <script>
         tailwind.config = {
             theme: {
@@ -377,6 +377,60 @@
                 <span>Kiểm duyệt ngay</span>
             </button>
         </div>
+
+        <!-- Hướng dẫn nhanh cho người lớn tuổi & nút Chữ to dễ đọc (không bật popup che màn hình) -->
+        <aside id="elderGuideBar" class="ed-elder-guide" aria-label="Hướng dẫn sử dụng cho người lớn tuổi">
+            <div class="ed-elder-guide-head">
+                <div class="ed-elder-guide-title-wrap">
+                    <span class="ed-kicker">Dành cho người lớn tuổi</span>
+                    <h3 class="ed-elder-guide-title">Hướng dẫn xem từ điển đơn giản</h3>
+                </div>
+                <div class="ed-elder-guide-actions">
+                    <button type="button" id="elderFontToggleBtn" class="ed-btn ed-btn-secondary ed-elder-btn"
+                        aria-pressed="false">
+                        <svg class="ed-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4 7V4h16v3" />
+                            <path d="M9 20h6" />
+                            <path d="M12 4v16" />
+                        </svg>
+                        <span id="elderFontToggleLabel">Chữ to dễ đọc</span>
+                    </button>
+                    <button type="button" id="elderGuideToggleBtn" class="ed-btn ed-btn-secondary ed-elder-btn"
+                        aria-expanded="true" aria-controls="elderGuideSteps">
+                        <span id="elderGuideToggleLabel">Thu gọn hướng dẫn</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="elderGuideSteps" class="ed-elder-steps-wrap">
+                <div class="ed-elder-steps">
+                    <div class="ed-elder-step">
+                        <span class="ed-elder-step-num">Bước 1 · Tra từ</span>
+                        <p>Bấm vào ô tìm kiếm ở trên rồi gõ từ muốn xem, hoặc bấm chữ cái A, B, C... Bấm vào thẻ từ để
+                            xem nghĩa và ví dụ.</p>
+                    </div>
+                    <div class="ed-elder-step">
+                        <span class="ed-elder-step-num">Bước 2 · Nghe tiếng nói</span>
+                        <p>Bấm mục <strong>Video &amp; Ví Giặm</strong> ở thanh trên cùng, rồi bấm vào hình video để
+                            nghe giọng nói và câu hát quê hương.</p>
+                    </div>
+                    <div class="ed-elder-step">
+                        <span class="ed-elder-step-num">Bước 3 · Đọc bài viết</span>
+                        <p>Bấm mục <strong>Cộng đồng &amp; Di sản</strong> và chọn bài muốn đọc. Đọc xong, bấm nút
+                            <strong>← Quay lại</strong> ở góc trên bên trái.</p>
+                    </div>
+                    <div class="ed-elder-step">
+                        <span class="ed-elder-step-num">Bước 4 · Góp từ mới</span>
+                        <p>Bấm nút <strong>+ Đóng góp từ ngữ</strong> ở góc trên bên phải, điền từ và nghĩa rồi bấm
+                            <strong>Gửi đóng góp</strong> (không cần đăng nhập).</p>
+                    </div>
+                </div>
+                <p class="ed-elder-reassure">
+                    Quý bác cứ yên tâm sử dụng: không lo bấm nhầm làm hỏng hay mất thông tin trên máy, mọi bước đều có
+                    thể quay lại dễ dàng.
+                </p>
+            </div>
+        </aside>
 
         <!-- TAB 1: Official Dictionary Section -->
         <section id="panel-dictionary" class="ed-section scroll-mt-36 space-y-6">
@@ -1216,7 +1270,7 @@
 
     <!-- Application Script -->
     <script type="module" src="js/app.js?v=20261202c"></script>
-    <script type="module" src="js/effects.js?v=20261201j"></script>
+    <script type="module" src="js/effects.js?v=20261202d"></script>
 </body>
 
 </html>

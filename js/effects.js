@@ -336,6 +336,78 @@ function initAboutFullBleedSync() {
 }
 
 // --------------------------------------------------------------------------
+// 7. HƯỚNG DẪN NGƯỜI LỚN TUỔI & CHẾ ĐỘ CHỮ TO DỄ ĐỌC
+// --------------------------------------------------------------------------
+function initElderSupport() {
+    const FONT_KEY = 'hatinh_large_text';
+    const GUIDE_KEY = 'hatinh_elder_guide_open';
+
+    const fontBtn = document.getElementById('elderFontToggleBtn');
+    const fontLabel = document.getElementById('elderFontToggleLabel');
+    const guideBtn = document.getElementById('elderGuideToggleBtn');
+    const guideLabel = document.getElementById('elderGuideToggleLabel');
+    const guideSteps = document.getElementById('elderGuideSteps');
+
+    const applyLargeText = (enabled) => {
+        document.documentElement.classList.toggle('ed-large-text', enabled);
+        if (fontBtn) {
+            fontBtn.classList.toggle('is-active', enabled);
+            fontBtn.setAttribute('aria-pressed', String(enabled));
+        }
+        if (fontLabel) {
+            fontLabel.textContent = enabled ? 'Chữ to: Đang bật' : 'Chữ to dễ đọc';
+        }
+    };
+
+    const applyGuideOpen = (open) => {
+        if (guideSteps) {
+            guideSteps.classList.toggle('hidden', !open);
+        }
+        if (guideBtn) {
+            guideBtn.setAttribute('aria-expanded', String(open));
+        }
+        if (guideLabel) {
+            guideLabel.textContent = open ? 'Thu gọn hướng dẫn' : 'Xem hướng dẫn 4 bước';
+        }
+    };
+
+    let savedFont = false;
+    let savedGuideOpen = true;
+    try {
+        savedFont = localStorage.getItem(FONT_KEY) === '1';
+        const rawGuide = localStorage.getItem(GUIDE_KEY);
+        savedGuideOpen = rawGuide === null ? true : rawGuide === '1';
+    } catch {
+        savedFont = false;
+        savedGuideOpen = true;
+    }
+
+    applyLargeText(savedFont);
+    applyGuideOpen(savedGuideOpen);
+
+    fontBtn?.addEventListener('click', () => {
+        const next = !document.documentElement.classList.contains('ed-large-text');
+        applyLargeText(next);
+        try {
+            localStorage.setItem(FONT_KEY, next ? '1' : '0');
+        } catch {
+            // Bỏ qua nếu trình duyệt chặn storage
+        }
+    });
+
+    guideBtn?.addEventListener('click', () => {
+        const isOpen = guideSteps ? !guideSteps.classList.contains('hidden') : true;
+        const next = !isOpen;
+        applyGuideOpen(next);
+        try {
+            localStorage.setItem(GUIDE_KEY, next ? '1' : '0');
+        } catch {
+            // Bỏ qua nếu trình duyệt chặn storage
+        }
+    });
+}
+
+// --------------------------------------------------------------------------
 // KHỞI TẠO TOÀN BỘ HIỆU ỨNG ĐỢT 2
 // --------------------------------------------------------------------------
 document.addEventListener('DOMContentLoaded', () => {
@@ -345,6 +417,7 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollReveal();
     initNavTabGlide();
     initAboutFullBleedSync();
+    initElderSupport();
 });
 
 // Dấu tem mực: nhấn thẻ từ -> scale(0.97) -> 1 (không chạm logic mở chi tiết)

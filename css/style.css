@@ -720,6 +720,171 @@ h1, h2, h3, h4, .font-serif {
     outline: none;
 }
 
+/* ===== HƯỚNG DẪN CHO NGƯỜI LỚN TUỔI & CHỮ TO DỄ ĐỌC ===== */
+.ed-elder-guide {
+    width: 100%;
+    background-color: var(--ed-bg-card);
+    border: 1px solid var(--ed-border-strong);
+    border-left: 4px solid var(--ed-accent-terracotta);
+    border-radius: var(--ed-radius-md);
+    padding: 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    box-sizing: border-box;
+}
+
+.ed-main:has(#panel-about:not(.hidden)) > #elderGuideBar,
+.ed-main.is-about-active > #elderGuideBar {
+    width: calc(100% - 2rem);
+    max-width: 72rem;
+    margin: 1.5rem auto 0;
+}
+
+.ed-elder-guide-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .ed-elder-guide-head {
+        flex-direction: row;
+        align-items: center;
+    }
+}
+
+.ed-elder-guide-title {
+    font-family: var(--ed-font-serif);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--ed-ink-primary);
+    line-height: 1.3;
+    margin-top: 2px;
+}
+
+.ed-elder-guide-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ed-elder-btn {
+    min-height: 44px;
+    padding: 0.45rem 0.9rem;
+    font-size: 14px;
+}
+
+.ed-elder-btn.is-active {
+    background-color: var(--ed-accent-terracotta);
+    color: var(--ed-bg-paper);
+    border-color: var(--ed-accent-terracotta-dark);
+}
+
+.ed-elder-steps-wrap {
+    border-top: 1px solid var(--ed-border-hairline);
+    padding-top: 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.ed-elder-steps-wrap.hidden {
+    display: none;
+}
+
+.ed-elder-steps {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+    .ed-elder-steps {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    .ed-elder-steps {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.ed-elder-step {
+    background-color: var(--ed-bg-paper);
+    border: 1px solid var(--ed-border-hairline);
+    border-radius: var(--ed-radius-sm);
+    padding: 0.75rem 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.ed-elder-step-num {
+    font-family: var(--ed-font-sans);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ed-accent-terracotta);
+    letter-spacing: 0.03em;
+}
+
+.ed-elder-step p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--ed-ink-primary);
+}
+
+.ed-elder-reassure {
+    font-family: var(--ed-font-serif);
+    font-style: italic;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ed-ink-secondary);
+}
+
+/* Chế độ Chữ to dễ đọc (tăng cỡ chữ & giãn dòng vùng nội dung chính, không vỡ bố cục) */
+html.ed-large-text body {
+    font-size: 16px;
+    line-height: 1.75;
+}
+
+html.ed-large-text .ed-section-desc,
+html.ed-large-text .ed-card-text,
+html.ed-large-text .ed-context-quote,
+html.ed-large-text .ed-elder-step p,
+html.ed-large-text .ed-visev-box p {
+    font-size: 16.5px;
+    line-height: 1.78;
+}
+
+html.ed-large-text .ed-card-title {
+    font-size: 1.42rem;
+    line-height: 1.32;
+}
+
+html.ed-large-text .ed-reader-content,
+html.ed-large-text #modalMeaning,
+html.ed-large-text #modalContext,
+html.ed-large-text #modalPoetry {
+    font-size: 1.15rem;
+    line-height: 1.9;
+}
+
+html.ed-large-text .ed-elder-reassure {
+    font-size: 15.5px;
+    line-height: 1.65;
+}
+
+html.ed-large-text .ed-input,
+html.ed-large-text .ed-textarea,
+html.ed-large-text .ed-select {
+    font-size: 16px;
+}
+
 /* ===== MAIN CONTAINER, SECTIONS & HAIRLINE SEPARATORS ===== */
 .ed-main {
     width: 100%;
