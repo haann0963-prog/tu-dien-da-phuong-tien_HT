@@ -1711,6 +1711,149 @@ h1, h2, h3, h4, .font-serif {
     display: block;
 }
 
+/* Full-frame Editorial Reader cho bài viết Cộng đồng & Di sản */
+.ed-reader-sheet {
+    width: 100%;
+    max-width: 72rem;
+    height: 100dvh;
+    max-height: 100dvh;
+    background-color: var(--ed-bg-paper);
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+}
+
+@media (min-width: 640px) {
+    .ed-reader-sheet {
+        height: calc(100dvh - 1.5rem);
+        max-height: calc(100dvh - 1.5rem);
+        border: 1px solid var(--ed-border-strong);
+        border-radius: var(--ed-radius-md);
+    }
+}
+
+@media (min-width: 1024px) {
+    .ed-reader-sheet {
+        height: calc(100dvh - 2.5rem);
+        max-height: calc(100dvh - 2.5rem);
+    }
+}
+
+.ed-reader-topbar {
+    flex-shrink: 0;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--ed-bg-paper);
+    border-bottom: 1px solid var(--ed-border-hairline);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+@media (min-width: 640px) {
+    .ed-reader-topbar {
+        padding: 0.85rem 1.75rem;
+    }
+}
+
+.ed-reader-back-btn {
+    min-height: 44px;
+    padding: 0.5rem 1rem;
+    font-weight: 600;
+}
+
+.ed-reader-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ed-reader-media {
+    width: 100%;
+    max-width: 52rem;
+    margin: 1.25rem auto 0;
+    padding-inline: 1.25rem;
+    box-sizing: border-box;
+}
+
+.ed-reader-media img {
+    width: 100%;
+    max-height: clamp(170px, 34dvh, 360px);
+    object-fit: cover;
+    display: block;
+    background-color: #EAE2D3;
+    border: 1px solid var(--ed-border-hairline);
+    border-radius: var(--ed-radius-md);
+}
+
+.ed-reader-header {
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1.25rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--ed-border-hairline);
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    box-sizing: border-box;
+}
+
+.ed-reader-article {
+    width: 100%;
+    max-width: 52rem;
+    margin: 0 auto;
+    padding: 1.35rem 1.25rem 3.25rem;
+    box-sizing: border-box;
+}
+
+.ed-reader-content {
+    font-size: 1rem;
+    line-height: 1.8;
+    color: var(--ed-ink-primary);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 639px) {
+    .ed-reader-media,
+    .ed-reader-header,
+    .ed-reader-article {
+        padding-inline: 1rem;
+    }
+
+    .ed-reader-content {
+        font-size: 0.96875rem;
+        line-height: 1.75;
+    }
+}
+
+@keyframes edBackdropLeave {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+@keyframes edModalCardLeave {
+    0% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+    }
+}
+
+.ed-reader-modal.is-closing {
+    animation: edBackdropLeave 0.22s var(--ed-ease) forwards;
+    pointer-events: none;
+}
+
+.ed-reader-modal.is-closing .ed-reader-sheet {
+    animation: edModalCardLeave 0.22s var(--ed-ease) forwards;
+}
+
 /* ===== FLOATING CHAT BUTTON (#chatFab), TOOLTIP & DRAWER (#chatPanel) ===== */
 .ed-chat-fab {
     position: fixed;
@@ -2123,7 +2266,9 @@ h1, h2, h3, h4, .font-serif {
     #communityHero:not(.hidden),
     #gamesHero:not(.hidden),
     .ed-modal-backdrop:not(.hidden),
-    .ed-modal-backdrop:not(.hidden) .ed-modal-card {
+    .ed-modal-backdrop:not(.hidden) .ed-modal-card,
+    .ed-reader-modal.is-closing,
+    .ed-reader-modal.is-closing .ed-reader-sheet {
         animation: none !important;
     }
 

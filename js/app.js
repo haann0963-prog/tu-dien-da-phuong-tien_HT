@@ -1261,12 +1261,32 @@ window.openCommunityDetail = function (id) {
         }
     }
 
-    document.getElementById('communityDetailModal')?.classList.remove('hidden');
+    const modal = document.getElementById('communityDetailModal');
+    if (modal) {
+        modal.classList.remove('is-closing', 'hidden');
+        const scrollWrap = modal.querySelector('.ed-reader-scroll');
+        if (scrollWrap) scrollWrap.scrollTop = 0;
+    }
 };
 
 window.closeCommunityDetail = function () {
-    document.getElementById('communityDetailModal')?.classList.add('hidden');
+    const modal = document.getElementById('communityDetailModal');
     state.selectedPostId = null;
+    if (!modal || modal.classList.contains('hidden')) return;
+
+    const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) {
+        modal.classList.remove('is-closing');
+        modal.classList.add('hidden');
+        return;
+    }
+
+    if (modal.classList.contains('is-closing')) return;
+    modal.classList.add('is-closing');
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('is-closing');
+    }, 220);
 };
 
 // --- ĐÓNG GÓP NỘI DUNG MỚI (GỬI CHỜ DUYỆT) ---
@@ -1949,6 +1969,11 @@ function initChatDismissHandlers() {
 
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
+        const commDetailModal = document.getElementById('communityDetailModal');
+        if (commDetailModal && !commDetailModal.classList.contains('hidden')) {
+            window.closeCommunityDetail();
+            return;
+        }
         const chatPanel = document.getElementById('chatPanel');
         if (!chatPanel || chatPanel.classList.contains('hidden')) return;
         if (hasAnyOpenModal()) return;
