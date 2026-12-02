@@ -355,7 +355,7 @@ function initElderSupport() {
             fontBtn.setAttribute('aria-pressed', String(enabled));
         }
         if (fontLabel) {
-            fontLabel.textContent = enabled ? 'Chữ to: Đang bật' : 'Chữ to dễ đọc';
+            fontLabel.textContent = enabled ? 'Tăng cỡ chữ: Đang bật' : 'Tăng cỡ chữ';
         }
     };
 

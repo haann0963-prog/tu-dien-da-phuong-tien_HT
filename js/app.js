@@ -371,6 +371,7 @@ window.switchMainTab = function (tab, subTab = null, shouldScroll = true) {
         commModal.classList.remove('is-closing');
         commModal.classList.add('hidden');
         state.selectedPostId = null;
+        syncBackgroundScrollLock();
     }
 
     applyMainTabVisibility();
@@ -1032,6 +1033,14 @@ window.filterDictionary = function () {
     renderWords();
 };
 
+function syncBackgroundScrollLock() {
+    const detailOpen = !document.getElementById('detailModal')?.classList.contains('hidden');
+    const readerOpen = !document.getElementById('communityDetailModal')?.classList.contains('hidden');
+    const shouldLock = detailOpen || readerOpen;
+    document.documentElement.classList.toggle('ed-scroll-locked', shouldLock);
+    document.body.classList.toggle('ed-scroll-locked', shouldLock);
+}
+
 // --- MODAL CHI TIẾT TỪ & PHÁT ÂM ---
 window.openWordDetail = function (id) {
     const wordObj = state.approvedWords.find(w => w.id === id);
@@ -1055,11 +1064,13 @@ window.openWordDetail = function (id) {
     }
 
     document.getElementById('detailModal')?.classList.remove('hidden');
+    syncBackgroundScrollLock();
 };
 
 window.closeModal = function () {
     document.getElementById('detailModal')?.classList.add('hidden');
     state.selectedWordId = null;
+    syncBackgroundScrollLock();
 };
 
 window.speakNativeWord = function () {
@@ -1285,6 +1296,7 @@ window.openCommunityDetail = function (id) {
     if (modal) {
         modal.classList.remove('is-closing', 'hidden');
         syncCommunityReaderTopOffset();
+        syncBackgroundScrollLock();
         const scrollWrap = modal.querySelector('.ed-reader-scroll');
         if (scrollWrap) scrollWrap.scrollTop = 0;
     }
@@ -1293,12 +1305,16 @@ window.openCommunityDetail = function (id) {
 window.closeCommunityDetail = function () {
     const modal = document.getElementById('communityDetailModal');
     state.selectedPostId = null;
-    if (!modal || modal.classList.contains('hidden')) return;
+    if (!modal || modal.classList.contains('hidden')) {
+        syncBackgroundScrollLock();
+        return;
+    }
 
     const prefersReduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) {
         modal.classList.remove('is-closing');
         modal.classList.add('hidden');
+        syncBackgroundScrollLock();
         return;
     }
 
@@ -1307,6 +1323,7 @@ window.closeCommunityDetail = function () {
     setTimeout(() => {
         modal.classList.add('hidden');
         modal.classList.remove('is-closing');
+        syncBackgroundScrollLock();
     }, 220);
 };
 
@@ -1990,6 +2007,11 @@ function initChatDismissHandlers() {
 
     document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
+        const detailModal = document.getElementById('detailModal');
+        if (detailModal && !detailModal.classList.contains('hidden')) {
+            window.closeModal();
+            return;
+        }
         const commDetailModal = document.getElementById('communityDetailModal');
         if (commDetailModal && !commDetailModal.classList.contains('hidden')) {
             window.closeCommunityDetail();

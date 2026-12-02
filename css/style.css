@@ -846,43 +846,121 @@ h1, h2, h3, h4, .font-serif {
     color: var(--ed-ink-secondary);
 }
 
-/* Chế độ Chữ to dễ đọc (tăng cỡ chữ & giãn dòng vùng nội dung chính, không vỡ bố cục) */
+/* Chế độ Tăng cỡ chữ (+1 nấc rõ ràng, đồng đều ở cả 5 tab, không vỡ bố cục) */
 html.ed-large-text body {
-    font-size: 16px;
+    font-size: 17px;
     line-height: 1.75;
+}
+
+html.ed-large-text .ed-hero p,
+html.ed-large-text .ed-community-hero p {
+    font-size: 17.5px;
+    line-height: 1.65;
+}
+
+html.ed-large-text .ed-section-header h3 {
+    font-size: 1.9rem;
+    line-height: 1.25;
 }
 
 html.ed-large-text .ed-section-desc,
 html.ed-large-text .ed-card-text,
 html.ed-large-text .ed-context-quote,
 html.ed-large-text .ed-elder-step p,
-html.ed-large-text .ed-visev-box p {
-    font-size: 16.5px;
+html.ed-large-text .ed-visev-box p,
+html.ed-large-text #wordGrid p,
+html.ed-large-text #videoGrid p,
+html.ed-large-text #communityFeedGrid p {
+    font-size: 17.5px;
     line-height: 1.78;
 }
 
 html.ed-large-text .ed-card-title {
-    font-size: 1.42rem;
-    line-height: 1.32;
+    font-size: 1.52rem;
+    line-height: 1.3;
 }
 
+html.ed-large-text .ed-elder-guide-title {
+    font-size: 1.28rem;
+}
+
+html.ed-large-text .ed-elder-step-num {
+    font-size: 13.5px;
+}
+
+html.ed-large-text .ed-elder-reassure {
+    font-size: 16px;
+    line-height: 1.68;
+}
+
+html.ed-large-text .letter-btn,
+html.ed-large-text .ed-filter-tab,
+html.ed-large-text .ed-game-tab {
+    font-size: 15.5px;
+}
+
+html.ed-large-text .ed-community-byline,
+html.ed-large-text .ed-visev-colophon-landmarks {
+    font-size: 15.5px;
+}
+
+html.ed-large-text .ed-community-source-label {
+    font-size: 13.5px;
+}
+
+/* Tab Mini-game (ghi đè font-size !important ở #gameActiveBox) */
+html.ed-large-text #gameActiveBox h3,
+html.ed-large-text #gameActiveBox h4 {
+    font-size: 1.45rem !important;
+    line-height: 1.35 !important;
+}
+
+html.ed-large-text #gameActiveBox p,
+html.ed-large-text #gameActiveBox button,
+html.ed-large-text #gameActiveBox input,
+html.ed-large-text #gameActiveBox #gameFeedback {
+    font-size: 17px !important;
+    line-height: 1.65 !important;
+}
+
+/* Tab Đề tài VISEF */
+html.ed-large-text #panel-about .ed-visev-header h3 {
+    font-size: 2rem;
+    line-height: 1.25;
+}
+
+html.ed-large-text #panel-about .ed-visev-header p {
+    font-size: 1.2rem;
+    line-height: 1.65;
+}
+
+html.ed-large-text #panel-about .ed-visev-box h4 {
+    font-size: 1.35rem;
+}
+
+/* Khung đọc bài & Modal chi tiết từ */
 html.ed-large-text .ed-reader-content,
 html.ed-large-text #modalMeaning,
 html.ed-large-text #modalContext,
 html.ed-large-text #modalPoetry {
-    font-size: 1.15rem;
+    font-size: 1.25rem;
     line-height: 1.9;
 }
 
-html.ed-large-text .ed-elder-reassure {
-    font-size: 15.5px;
-    line-height: 1.65;
+html.ed-large-text #commDetailTitle,
+html.ed-large-text #modalWord {
+    font-size: 2rem;
+    line-height: 1.28;
+}
+
+html.ed-large-text #commDetailAuthor {
+    font-size: 16px;
 }
 
 html.ed-large-text .ed-input,
 html.ed-large-text .ed-textarea,
 html.ed-large-text .ed-select {
-    font-size: 16px;
+    font-size: 16.5px;
 }
 
 /* ===== MAIN CONTAINER, SECTIONS & HAIRLINE SEPARATORS ===== */
@@ -1810,11 +1888,27 @@ html.ed-large-text .ed-select {
     }
 }
 
-/* ===== MODALS (EDITORIAL SHEET) ===== */
+/* ===== MODALS (EDITORIAL SHEET) & KHÓA CUỘN TRANG NỀN ===== */
+html.ed-scroll-locked,
+body.ed-scroll-locked,
+html:has(#detailModal:not(.hidden)),
+html:has(#communityDetailModal:not(.hidden)),
+html:has(#detailModal:not(.hidden)) body,
+html:has(#communityDetailModal:not(.hidden)) body {
+    overflow: hidden !important;
+    overscroll-behavior: none;
+}
+
 .ed-modal-backdrop {
     z-index: 60 !important;
     background-color: rgba(43, 33, 24, 0.72);
     backdrop-filter: blur(3px);
+    overscroll-behavior: contain;
+}
+
+.ed-modal-card .overflow-y-auto,
+#communityDetailModal .ed-reader-scroll {
+    overscroll-behavior: contain;
 }
 
 .ed-modal-card {
