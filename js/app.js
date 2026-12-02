@@ -369,6 +369,10 @@ window.switchMainTab = function (tab, subTab = null, shouldScroll = true) {
     applyMainTabVisibility();
     window.observeRevealElements?.();
 
+    if (state.activeTab === 'admin' && state.isAdmin) {
+        loadAdminSiteVisits();
+    }
+
     if (shouldScroll) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -928,6 +932,9 @@ async function loadAllData(showNotify = false) {
         renderVideos();
         renderCommunityPosts();
         renderAdminPanel();
+        if (state.isAdmin && state.activeTab === 'admin') {
+            await loadAdminSiteVisits();
+        }
         games.setWords(state.approvedWords);
 
         setCloudStatus('connected', 'Đã đồng bộ Supabase');
@@ -1529,6 +1536,11 @@ function renderAdminPanel() {
     if (!state.isAdmin) {
         noticeBar?.classList.add('hidden');
         if (adminNavLabel) adminNavLabel.textContent = 'Quản trị';
+        const visitsBox = document.getElementById('adminSiteVisitsBox');
+        if (visitsBox) {
+            visitsBox.innerHTML = '';
+            visitsBox.classList.add('hidden');
+        }
         return;
     }
 
@@ -2203,8 +2215,116 @@ window.setChatChip = function (text) {
     }
 };
 
+// --- THỐNG KÊ LƯỢT TRUY CẬP WEB (CHỈ ADMIN ĐƯỢC XEM) ---
+function getVietnamDateStr(daysAgo = 0) {
+    const target = new Date(Date.now() - daysAgo * 86400000);
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(target);
+}
+
+async function trackSiteVisitOnce() {
+    if (window.__hatinhPageVisitTracked) return;
+    window.__hatinhPageVisitTracked = true;
+
+    try {
+        const { error } = await supabase.rpc('increment_site_visit');
+        if (error) {
+            console.warn('Chưa ghi nhận được lượt truy cập:', error.message);
+        }
+    } catch (err) {
+        console.warn('Lỗi ghi nhận lượt truy cập:', err);
+    }
+}
+
+async function loadAdminSiteVisits() {
+    const box = document.getElementById('adminSiteVisitsBox');
+    if (!box) return;
+
+    if (!state.isAdmin || state.activeTab !== 'admin') {
+        if (!state.isAdmin) {
+            box.innerHTML = '';
+            box.classList.add('hidden');
+        }
+        return;
+    }
+
+    box.classList.remove('hidden');
+    if (!box.dataset.loaded) {
+        box.innerHTML = `
+            <div class="ed-admin-visits-head">
+                <span class="ed-kicker">Thống kê lượt truy cập</span>
+                <span class="text-xs text-vintage-700">Đang tải số liệu...</span>
+            </div>
+        `;
+    }
+
+    try {
+        const { data, error } = await supabase
+            .from('site_visits')
+            .select('visit_date, visit_count')
+            .order('visit_date', { ascending: false });
+
+        if (error) throw error;
+        if (!state.isAdmin) return;
+
+        const rows = data || [];
+        const todayStr = getVietnamDateStr(0);
+        const twoDaysStart = getVietnamDateStr(1);
+        const sevenDaysStart = getVietnamDateStr(6);
+
+        let todayCount = 0;
+        let last2DaysCount = 0;
+        let last7DaysCount = 0;
+        let totalCount = 0;
+
+        for (const row of rows) {
+            const count = Number(row.visit_count) || 0;
+            const dateStr = String(row.visit_date || '');
+            totalCount += count;
+            if (dateStr === todayStr) todayCount += count;
+            if (dateStr >= twoDaysStart && dateStr <= todayStr) last2DaysCount += count;
+            if (dateStr >= sevenDaysStart && dateStr <= todayStr) last7DaysCount += count;
+        }
+
+        const fmt = (n) => n.toLocaleString('vi-VN');
+        box.dataset.loaded = '1';
+        box.innerHTML = `
+            <div class="ed-admin-visits-head">
+                <span class="ed-kicker">Thống kê lượt truy cập trang web</span>
+                <span class="text-xs text-vintage-700">Tính theo giờ Việt Nam · Chỉ hiển thị với Admin</span>
+            </div>
+            <div class="ed-admin-visits-grid">
+                <div class="ed-visit-stat">
+                    <span class="ed-visit-stat-label">Hôm nay</span>
+                    <span class="ed-visit-stat-value">${fmt(todayCount)}</span>
+                </div>
+                <div class="ed-visit-stat">
+                    <span class="ed-visit-stat-label">2 ngày qua</span>
+                    <span class="ed-visit-stat-value">${fmt(last2DaysCount)}</span>
+                </div>
+                <div class="ed-visit-stat">
+                    <span class="ed-visit-stat-label">7 ngày qua</span>
+                    <span class="ed-visit-stat-value">${fmt(last7DaysCount)}</span>
+                </div>
+                <div class="ed-visit-stat is-total">
+                    <span class="ed-visit-stat-label">Tổng cộng</span>
+                    <span class="ed-visit-stat-value">${fmt(totalCount)}</span>
+                </div>
+            </div>
+        `;
+    } catch (err) {
+        if (!state.isAdmin) return;
+        box.innerHTML = `
+            <div class="ed-admin-visits-head">
+                <span class="ed-kicker">Thống kê lượt truy cập trang web</span>
+                <span class="text-xs text-terracotta">Chưa đọc được bảng site_visits (${escapeHtml(err.message || 'kiểm tra SQL/RLS')})</span>
+            </div>
+        `;
+    }
+}
+
 // --- KHỞI CHẠY ỨNG DỤNG ---
 document.addEventListener('DOMContentLoaded', async () => {
+    trackSiteVisitOnce();
     initChatTooltip();
     initChatDismissHandlers();
     await initAuth();

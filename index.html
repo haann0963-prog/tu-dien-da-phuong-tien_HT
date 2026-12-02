@@ -13,7 +13,7 @@
         rel="stylesheet">
     <!-- FontAwesome Icons (giữ để hỗ trợ module mini-games) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261201k">
+    <link rel="stylesheet" href="css/style.css?v=20261202a">
     <script>
         tailwind.config = {
             theme: {
@@ -610,6 +610,9 @@
                     </div>
                 </div>
 
+                <!-- Thống kê lượt truy cập (chỉ Admin có quyền xem) -->
+                <div id="adminSiteVisitsBox" class="hidden ed-admin-visits" aria-live="polite"></div>
+
                 <!-- 4 Sub-tabs bên trong Quản trị -->
                 <div class="flex flex-wrap items-center gap-2 pb-3 border-b border-vintage-300">
                     <button type="button" id="adminSubTab-pending" onclick="switchAdminSubTab('pending')"
@@ -1203,7 +1206,7 @@
     </div>
 
     <!-- Application Script -->
-    <script type="module" src="js/app.js?v=20261201k"></script>
+    <script type="module" src="js/app.js?v=20261202a"></script>
     <script type="module" src="js/effects.js?v=20261201j"></script>
 </body>
 
