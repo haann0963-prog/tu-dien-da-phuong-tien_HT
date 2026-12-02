@@ -366,6 +366,13 @@ window.switchMainTab = function (tab, subTab = null, shouldScroll = true) {
         switchAdminSubTab(subTab);
     }
 
+    const commModal = document.getElementById('communityDetailModal');
+    if (commModal && !commModal.classList.contains('hidden')) {
+        commModal.classList.remove('is-closing');
+        commModal.classList.add('hidden');
+        state.selectedPostId = null;
+    }
+
     applyMainTabVisibility();
     window.observeRevealElements?.();
 
@@ -1220,6 +1227,19 @@ function renderCommunityPosts() {
     window.observeRevealElements?.();
 }
 
+function syncCommunityReaderTopOffset() {
+    const modal = document.getElementById('communityDetailModal');
+    const navBar = document.getElementById('mainNavBar');
+    if (!modal || !navBar || modal.classList.contains('hidden')) return;
+    const rect = navBar.getBoundingClientRect();
+    const topPx = Math.max(0, Math.round(rect.bottom));
+    modal.style.setProperty('--ed-reader-top', `${topPx}px`);
+}
+
+window.addEventListener('resize', () => {
+    syncCommunityReaderTopOffset();
+}, { passive: true });
+
 window.openCommunityDetail = function (id) {
     const post = state.approvedPosts.find(p => p.id === id)
         || (state.isAdmin ? state.pendingPosts.find(p => p.id === id) : null);
@@ -1264,6 +1284,7 @@ window.openCommunityDetail = function (id) {
     const modal = document.getElementById('communityDetailModal');
     if (modal) {
         modal.classList.remove('is-closing', 'hidden');
+        syncCommunityReaderTopOffset();
         const scrollWrap = modal.querySelector('.ed-reader-scroll');
         if (scrollWrap) scrollWrap.scrollTop = 0;
     }

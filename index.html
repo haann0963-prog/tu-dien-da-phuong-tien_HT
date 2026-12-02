@@ -13,7 +13,7 @@
         rel="stylesheet">
     <!-- FontAwesome Icons (giữ để hỗ trợ module mini-games) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="css/style.css?v=20261202b">
+    <link rel="stylesheet" href="css/style.css?v=20261202c">
     <script>
         tailwind.config = {
             theme: {
@@ -1048,23 +1048,25 @@
         </div>
     </div>
 
-    <!-- Modal: Community Post Detail (Full-frame Editorial Reader) -->
+    <!-- Modal: Community Post Detail (Full-frame Editorial Reader dưới thanh tab) -->
     <div id="communityDetailModal"
-        class="fixed inset-0 z-50 hidden ed-modal-backdrop ed-reader-modal flex items-center justify-center p-0 sm:p-3 lg:p-5"
+        class="hidden ed-modal-backdrop ed-reader-modal"
         onclick="if (event.target === this) closeCommunityDetail()">
         <div class="ed-modal-card ed-reader-sheet w-full overflow-hidden flex flex-col">
             <div class="ed-reader-topbar">
-                <button type="button" onclick="closeCommunityDetail()" class="ed-btn ed-btn-secondary ed-reader-back-btn">
-                    <svg class="ed-icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <line x1="19" y1="12" x2="5" y2="12" />
-                        <polyline points="12 19 5 12 12 5" />
-                    </svg>
-                    <span>Quay lại</span>
-                </button>
-                <a id="commDetailSourceBtn" href="#" target="_blank" rel="noopener noreferrer"
-                    class="hidden ed-arrow-link inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta hover:underline">
-                    <span>Nguồn: Báo Hà Tĩnh</span><span class="ed-arrow" aria-hidden="true">↗</span>
-                </a>
+                <div class="ed-reader-topbar-inner">
+                    <button type="button" onclick="closeCommunityDetail()" class="ed-btn ed-btn-secondary ed-reader-back-btn">
+                        <svg class="ed-icon" viewBox="0 0 24 24" aria-hidden="true">
+                            <line x1="19" y1="12" x2="5" y2="12" />
+                            <polyline points="12 19 5 12 12 5" />
+                        </svg>
+                        <span>Quay lại</span>
+                    </button>
+                    <a id="commDetailSourceBtn" href="#" target="_blank" rel="noopener noreferrer"
+                        class="hidden ed-arrow-link inline-flex items-center gap-1.5 text-sm font-semibold text-terracotta hover:underline">
+                        <span>Nguồn: Báo Hà Tĩnh</span><span class="ed-arrow" aria-hidden="true">↗</span>
+                    </a>
+                </div>
             </div>
 
             <div class="ed-reader-scroll custom-scrollbar flex-grow overflow-y-auto">
@@ -1213,7 +1215,7 @@
     </div>
 
     <!-- Application Script -->
-    <script type="module" src="js/app.js?v=20261202b"></script>
+    <script type="module" src="js/app.js?v=20261202c"></script>
     <script type="module" src="js/effects.js?v=20261201j"></script>
 </body>
 

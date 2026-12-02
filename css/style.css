@@ -1711,50 +1711,69 @@ h1, h2, h3, h4, .font-serif {
     display: block;
 }
 
-/* Full-frame Editorial Reader cho bài viết Cộng đồng & Di sản */
-.ed-reader-sheet {
-    width: 100%;
-    max-width: 72rem;
-    height: 100dvh;
-    max-height: 100dvh;
+/* Full-frame Editorial Reader neo ngay dưới thanh tab, phủ kín mọi kích thước màn hình */
+#communityDetailModal.ed-reader-modal {
+    position: fixed;
+    top: var(--ed-reader-top, 133px);
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 25 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
     background-color: var(--ed-bg-paper);
-    border-radius: 0;
-    border-left: none;
-    border-right: none;
+    backdrop-filter: none;
+}
+
+#communityDetailModal.ed-reader-modal.hidden {
+    display: none;
+}
+
+#communityDetailModal.ed-reader-modal .ed-reader-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    height: 100% !important;
+    max-height: 100% !important;
+    margin: 0 !important;
+    background-color: var(--ed-bg-paper);
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
+
+#communityDetailModal.ed-reader-modal .ed-reader-topbar {
+    flex-shrink: 0;
+    width: 100%;
+    padding: 0.7rem 1rem;
+    background-color: var(--ed-bg-paper);
+    border-bottom: 1px solid var(--ed-border-hairline);
+    box-sizing: border-box;
 }
 
 @media (min-width: 640px) {
-    .ed-reader-sheet {
-        height: calc(100dvh - 1.5rem);
-        max-height: calc(100dvh - 1.5rem);
-        border: 1px solid var(--ed-border-strong);
-        border-radius: var(--ed-radius-md);
+    #communityDetailModal.ed-reader-modal .ed-reader-topbar {
+        padding: 0.8rem 1.5rem;
     }
 }
 
 @media (min-width: 1024px) {
-    .ed-reader-sheet {
-        height: calc(100dvh - 2.5rem);
-        max-height: calc(100dvh - 2.5rem);
+    #communityDetailModal.ed-reader-modal .ed-reader-topbar {
+        padding: 0.85rem 2rem;
     }
 }
 
-.ed-reader-topbar {
-    flex-shrink: 0;
-    padding: 0.75rem 1.25rem;
-    background-color: var(--ed-bg-paper);
-    border-bottom: 1px solid var(--ed-border-hairline);
+#communityDetailModal.ed-reader-modal .ed-reader-topbar-inner {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
     flex-wrap: wrap;
-}
-
-@media (min-width: 640px) {
-    .ed-reader-topbar {
-        padding: 0.85rem 1.75rem;
-    }
 }
 
 .ed-reader-back-btn {
